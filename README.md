@@ -59,6 +59,10 @@ Get-FileHash .\Underscore.Setup.exe
 
 The long code it prints in the `Hash` column must be the same. If it is not, do not run the file.
 
+The same file was put through [VirusTotal](https://www.virustotal.com/gui/file/6f26d59f4d45eca6e09ba48d56fd1580aee5a07b5f8253e9938c0af30f2d066b/detection) on 13 December 2026: of 63 antivirus engines, 62 find nothing,
+including Microsoft, Kaspersky, ESET and Bitdefender. One small engine, Zillya, reports a generic guess
+("Trojan.Generic"), as often happens with a new unsigned program. The numbers can change when engines look again.
+
 The setup file is not made by an automatic public build. It is built on the author's own PC with `tools\publish.ps1`,
 because the two engines inside it (ffmpeg and 7zr) are not in this repository, so a public build service would not
 have everything it needs. The fingerprint helps you spot a damaged or swapped download. It cannot prove who made the
