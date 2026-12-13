@@ -4,55 +4,98 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>underscore_ · small tools, one place</title>
-<meta name="description" content="Eight small Windows tools with a terminal look, in one setup file: copy, clean up, convert, compress, cut, rename, find, share screens. Free, no account, no internet.">
+<meta name="description" content="Make any clip fit under 10 MB for Discord, show all your screens in one window, and six more small Windows tools in one setup file. Free, no account, no ads. It never goes online.">
 <meta name="theme-color" content="#0B0E14">
 <meta property="og:type" content="website">
 <meta property="og:title" content="underscore_ · small tools, one place">
-<meta property="og:description" content="Eight small Windows tools with a terminal look, in one setup file. Free, no account, no internet.">
+<meta property="og:description" content="Make any clip fit under 10 MB for Discord, show all your screens in one window, and six more small Windows tools. Free, no account. It never goes online.">
 <meta property="og:url" content="https://catwave-dev.github.io/underscore/">
 <meta property="og:image" content="https://catwave-dev.github.io/underscore/img/link.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" href="img/icon.png">
 <style>
-:root{--bg:#0B0E14;--panel:#0F131B;--line:#1E2530;--text:#D8DEE6;--white:#F4F7FA;--dim:#7C8794;--teal:#5EEAD4;
+:root{color-scheme:dark;--bg:#0B0E14;--panel:#0F131B;--line:#1E2530;--text:#D8DEE6;--white:#F4F7FA;--dim:#7C8794;--teal:#5EEAD4;
+--blue:#6BA8FF;--purple:#B48CFF;--pink:#FF7AD9;
 --mono:'Cascadia Mono','Cascadia Code','JetBrains Mono','SF Mono',Menlo,Consolas,'DejaVu Sans Mono',monospace}
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html{background:var(--bg);color:var(--text);font:16px/1.55 var(--mono);-webkit-text-size-adjust:100%}
-body{margin:0}
-html[data-lang=en] [lang=fr],html[data-lang=fr] [lang=en]{display:none}
+body{margin:0;overflow-x:hidden}
+html[data-lang=en] [lang=fr]:not(.keep),html[data-lang=fr] [lang=en]:not(.keep){display:none}
 a{color:var(--teal);text-underline-offset:3px}
 a:focus-visible,button:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
 .wrap{max-width:1120px;margin:0 auto;padding:0 22px}
-header{display:flex;align-items:baseline;gap:18px;flex-wrap:wrap;padding:22px 0 0}
+header{display:flex;align-items:baseline;gap:8px 18px;flex-wrap:wrap;padding:22px 0 0}
 .brand{font-size:26px;font-weight:700;color:var(--white);margin:0}
 .brand i,.cur{font-style:normal;color:var(--teal)}
 .sub{color:var(--dim);font-size:14px}
 .lang{margin-left:auto;display:flex;border:1px solid var(--line)}
 .lang button{font:inherit;font-size:14px;background:none;color:var(--dim);border:0;padding:5px 12px;cursor:pointer}
 .lang button[aria-pressed=true]{background:var(--white);color:#0B0E14;font-weight:700}
-.hero{padding:56px 0 30px;display:grid;grid-template-columns:minmax(0,1fr);gap:34px}
-h1{font-size:clamp(30px,5.2vw,52px);line-height:1.15;color:var(--white);margin:0 0 14px;font-weight:700;letter-spacing:-.5px}
+.hero{padding:48px 0 26px;display:grid;grid-template-columns:minmax(0,1fr);gap:26px}
+.hero.has-clip{grid-template-areas:"hk" "cl" "act"}
+.hero.has-clip .hk{grid-area:hk}.hero.has-clip .cl{grid-area:cl}.hero.has-clip .act{grid-area:act}
+@media (min-width:900px){.hero.has-clip{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);grid-template-areas:"hk cl" "act cl";column-gap:40px;align-items:start}}
+h1{font-size:clamp(24px,4.2vw,42px);line-height:1.2;color:var(--white);margin:0 0 14px;font-weight:700;letter-spacing:-.4px;overflow-wrap:break-word}
+.grad{height:2px;width:min(240px,50%);background:linear-gradient(90deg,var(--blue),var(--purple),var(--pink));margin:0 0 18px}
 .lead{font-size:clamp(16px,2vw,19px);color:var(--text);margin:0 0 6px;max-width:44em}
-.dimline{color:var(--dim);margin:0 0 26px}
-.dl{display:inline-block;font-weight:700;font-size:20px;color:#07110F;background:var(--teal);padding:15px 30px;text-decoration:none;border:1px solid var(--teal)}
+.dimline{color:var(--dim);margin:0}
+.dl{display:inline-block;font-weight:700;font-size:20px;color:#07110F;background:var(--teal);padding:15px 30px;text-decoration:none;border:1px solid var(--teal);white-space:nowrap}
 .dl:hover{background:#8AF3E2}
+.dl .bar{margin-left:.6em;letter-spacing:-1px}
 .meta{color:var(--dim);font-size:14px;margin:14px 0 0}
-.note{border:1px solid var(--line);border-left:3px solid #6BA8FF;background:var(--panel);padding:12px 16px;margin:22px 0 0;font-size:14px;max-width:52em;color:var(--text)}
-.note b{color:var(--white)}
+.note{border-left:2px solid var(--line);padding:2px 0 2px 14px;margin:20px 0 0;font-size:13px;max-width:52em;color:var(--dim)}
+.note b{color:var(--text);font-weight:400}
+.frames{list-style:none;padding:0;margin:14px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:560px}
+.frames li{min-width:0}
+.frames p{margin:6px 0 0;font-size:11px;line-height:1.4;color:var(--dim);overflow-wrap:anywhere}
+.fw{position:relative;height:108px;border:1px solid var(--line);padding:10px 9px;overflow:hidden;font-size:9px;line-height:1.25}
+.fw.blue{background:#16325C;border-color:#24477A}
+.fw.setup{background:var(--panel)}
+.fw .ln{display:block;height:5px;margin:0 0 6px;background:rgba(255,255,255,.28)}
+.fw .w5{width:50%}.fw .w7{width:70%}.fw .w9{width:90%}
+.fw .mi{display:inline-block;color:#CFE2FF;overflow-wrap:anywhere;margin-top:2px}
+.fw .mi.on{background:rgba(255,255,255,.18);outline:1px solid #CFE2FF}
+.fw .run{position:absolute;right:8px;bottom:8px;max-width:calc(100% - 16px);font-weight:400;color:#0B0E14;background:#CFE2FF;padding:3px 6px;overflow-wrap:anywhere}
+.fw .st{display:block;color:var(--white);font-size:12px;font-weight:700;margin:0 0 12px}
+.fw .st em{font-style:normal;color:var(--teal)}
+.fw .pb{display:block;height:6px;border:1px solid var(--line);margin:0 0 10px}
+.fw .pb i{display:block;height:100%;width:60%;background:var(--teal)}
+.trust{border:1px solid var(--line);background:var(--panel);padding:12px 16px;margin:18px 0 0;font-size:13px;max-width:52em;overflow-wrap:anywhere}
+.trust .th{margin:0 0 6px;color:var(--white)}
+.trust ul{margin:0;padding:0 0 0 18px}
+.trust li{margin:4px 0}
+.trust b{color:var(--white);font-weight:400}
+.hash{display:block;color:var(--white);word-break:break-all;margin:4px 0;font-size:12px}
+.cmd{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:6px 0;padding:6px 10px;border:1px solid var(--line);background:var(--bg)}
+.cmd code{flex:1 1 auto;min-width:0;color:var(--white);user-select:all;word-break:break-all}
+.copy{font:inherit;font-size:12px;background:none;color:var(--teal);border:1px solid var(--line);padding:2px 10px;cursor:pointer}
+.copy .c2,.copy.ok .c1{display:none}.copy.ok .c2{display:inline}
 .shot a{display:block}
-.shot img,.hub img,.hub video{display:block;width:100%;height:auto;border:1px solid var(--line);background:#0B0E14}
-h2{font-size:15px;font-weight:400;color:var(--dim);margin:64px 0 18px;display:flex;align-items:center;gap:14px}
+.shot img,.hub img,.hub video,.clip video{display:block;width:100%;height:auto;border:1px solid var(--line);background:#0B0E14}
+.cap,.clip figcaption{color:var(--dim);font-size:13px;margin:8px 0 0}
+.clip{margin:0}
+h2{font-size:15px;font-weight:400;color:var(--dim);margin:56px 0 18px;display:flex;align-items:center;gap:14px}
 h2::after{content:"";flex:1;border-top:1px solid var(--line)}
+.pains h2{margin-top:30px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font-size:14px;color:var(--text);text-decoration:none;border:1px solid var(--line);border-left:3px solid var(--c);background:var(--panel);padding:6px 12px;max-width:100%}
+.chip:hover,.chip:focus-visible{border-color:var(--c);color:var(--white)}
+.waves{position:relative;height:24px;margin:44px 0 0;overflow:hidden;contain:paint}
+.waves svg{position:absolute;left:0;top:0;width:200%;height:24px;display:block}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,470px),1fr));gap:18px}
-.tool{border:1px solid var(--line);background:var(--panel);padding:18px 18px 16px}
+.tool{border:1px solid var(--line);background:var(--panel);padding:18px 18px 16px;scroll-margin-top:18px}
+.tool:focus{outline:none}
+.tool:hover,.tool:focus-within,.tool.pulse{border-color:var(--c);box-shadow:0 0 18px -6px var(--c)}
 .tool h3{margin:0;font-size:22px;color:var(--white)}
-.tool .g{color:var(--c)}
+.tool .g{color:var(--c);display:inline-block}
 .tool .tag{margin:2px 0 10px;color:var(--c)}
 .tool .d{margin:0 0 14px;font-size:14px;color:var(--text);min-height:4.6em}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:18px}
 .box{border:1px solid var(--line);background:var(--panel);padding:16px 18px}
 .box b{color:var(--white)}
 .box p{margin:6px 0 0;font-size:14px}
+.wclip{margin-top:18px;max-width:760px}
 ul.no{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:10px 18px}
 ul.no li{padding-left:26px;position:relative;font-size:15px}
 ul.no li::before{content:"x";position:absolute;left:0;color:#FF6B5E;font-weight:700}
@@ -60,8 +103,23 @@ ul.no li::before{content:"x";position:absolute;left:0;color:#FF6B5E;font-weight:
 footer{border-top:1px solid var(--line);margin-top:60px;padding:22px 0 40px;color:var(--dim);font-size:13px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
 footer img{width:34px;height:34px;border-radius:50%}
 footer .r{margin-left:auto;text-align:right}
-@media (max-width:560px){.dl{display:block;text-align:center}.lang{margin-left:0}footer .r{margin-left:0;text-align:left}}
-@media (prefers-reduced-motion:no-preference){.cur{animation:b 1.2s steps(1) infinite}@keyframes b{50%{opacity:0}}}
+@media (max-width:560px){.dl{display:block;text-align:center;padding:15px 10px;font-size:17px;white-space:normal}.lang{margin-left:0}footer .r{margin-left:0;text-align:left}}
+@media (prefers-reduced-motion:no-preference){
+html{scroll-behavior:smooth}
+.cur{animation:blink 1.2s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.waves .w1{animation:drift 26s linear infinite}
+.waves .w2{animation:drift 19s linear infinite reverse}
+.waves .w3{animation:drift 14s linear infinite}
+@keyframes drift{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.tool{transition:border-color .2s,box-shadow .2s}
+.tool.rv{opacity:0;transform:translateY(12px);transition:opacity .5s ease-out,transform .5s ease-out,border-color .2s,box-shadow .2s}
+.tool.rv.in{opacity:1;transform:none}
+.tool:hover .g,.tool:focus-within .g{animation:flick .4s steps(1) 1}
+@keyframes flick{0%{opacity:1}12%{opacity:.1}25%{opacity:1}50%{opacity:.1}62%,100%{opacity:1}}
+.tool.pulse{animation:pulse 1.4s ease-out 1}
+@keyframes pulse{0%{box-shadow:0 0 0 0 var(--c)}100%{box-shadow:0 0 0 16px transparent}}
+}
 </style>
 </head>
 <body>
@@ -69,92 +127,126 @@ footer .r{margin-left:auto;text-align:right}
 <header>
 <p class="brand">underscore<i>_</i></p>
 <span class="sub"><span lang="en">small tools, one place</span><span lang="fr">petits outils, un seul endroit</span></span>
-<div class="lang" role="group" aria-label="language">
-<button type="button" data-set="en" aria-pressed="true">English</button><button type="button" data-set="fr" aria-pressed="false">Français</button>
+<div class="lang" role="group" aria-label="language / langue" hidden>
+<button type="button" class="keep" lang="en" data-set="en" aria-pressed="true">English</button><button type="button" class="keep" lang="fr" data-set="fr" aria-pressed="false">Français</button>
 </div>
 </header>
 
 <main>
-<section class="hero">
-<div>
-<h1><span lang="en">Eight small tools for Windows, in one setup file</span><span lang="fr">Huit petits outils pour Windows, dans un seul fichier d'installation</span><span class="cur">_</span></h1>
-<p class="lead"><span lang="en">Copy and move, see what fills a drive, convert, compress, cut video, rename, find files, and show all your screens in Discord.</span><span lang="fr">Copier et déplacer, voir ce qui remplit un disque, convertir, compresser, couper une vidéo, renommer, chercher des fichiers, et montrer tous vos écrans dans Discord.</span></p>
-<p class="dimline"><span lang="en">Free. No account, no internet, no ads.</span><span lang="fr">Gratuit. Sans compte, sans internet, sans publicité.</span></p>
-<a class="dl" href="https://github.com/CatWave-dev/underscore/releases/latest/download/Underscore.Setup.exe">[ <span lang="en">DOWNLOAD</span><span lang="fr">TÉLÉCHARGER</span> ]</a>
+<section class="hero has-clip"><div class="hk">
+<h1><span lang="en">Make any clip fit under 10&nbsp;MB for Discord. Show all your screens in one window. And six more small tools.</span><span lang="fr">Réduisez n'importe quel clip sous 10&nbsp;Mo pour Discord. Montrez tous vos écrans dans une seule fenêtre. Et six autres petits outils.</span><span class="cur" aria-hidden="true">_</span></h1>
+<div class="grad" aria-hidden="true"></div>
+<p class="lead"><span lang="en">Eight small tools for Windows, in one setup file.</span><span lang="fr">Huit petits outils pour Windows, dans un seul fichier d'installation.</span></p>
+<p class="dimline"><span lang="en">Free. No account, no ads. It never goes online.</span><span lang="fr">Gratuit. Sans compte, sans publicité. Il ne se connecte jamais à internet.</span></p>
+</div><div class="cl"><figure class="clip"><video data-auto src="img/clip-squeeze.mp4" poster="img/clip-squeeze-poster.jpg" width="1280" height="720" controls muted loop playsinline preload="none" aria-label="short clip: a video too big for Discord, made to fit with squeezer" data-al-en="short clip: a video too big for Discord, made to fit with squeezer" data-al-fr="court clip : une vidéo trop lourde pour Discord, réduite avec squeezer"><a href="img/clip-squeeze.gif"><span lang="en">see it as a gif</span><span lang="fr">la voir en gif</span></a></video><figcaption><span lang="en">a clip too big for Discord, made to fit</span><span lang="fr">un clip trop lourd pour Discord, réduit à la bonne taille</span></figcaption></figure></div><div class="act">
+<a class="dl" href="https://github.com/CatWave-dev/underscore/releases/latest/download/Underscore.Setup.exe" aria-label="Download Underscore Setup, about 106 MB" data-al-en="Download Underscore Setup, about 106 MB" data-al-fr="Télécharger Underscore Setup, environ 106 Mo"><span class="br" aria-hidden="true">[ </span><span class="lbl"><span lang="en">DOWNLOAD</span><span lang="fr">TÉLÉCHARGER</span></span><span class="prog" hidden><span lang="en">DOWNLOADING_</span><span lang="fr">TÉLÉCHARGEMENT_</span><span class="bar" aria-hidden="true"></span></span><span class="br" aria-hidden="true"> ]</span></a>
 <p class="meta"><span id="ver"></span><span lang="en">Windows 10 or 11, 64-bit · about 106&nbsp;MB · English and French</span><span lang="fr">Windows 10 ou 11, 64&nbsp;bits · environ 106&nbsp;Mo · français et anglais</span></p>
-<p class="note"><span lang="en"><b>The first time, Windows shows a blue box</b>, because the file is not signed: click <b>More info</b>, then <b>Run anyway</b>. It installs into your own user folder, with no administrator rights.</span><span lang="fr"><b>La première fois, Windows affiche un encadré bleu</b>, car le fichier n'est pas signé&nbsp;: cliquez sur <b>Informations complémentaires</b>, puis sur <b>Exécuter quand même</b>. Il s'installe dans votre dossier d'utilisateur, sans droits d'administrateur.</span></p>
+<p class="note"><span lang="en">The first time, Windows shows a blue box. It does that for every new small program it has not seen before, because it does not know the maker yet: click <b>More info</b>, then <b>Run anyway</b>. It installs into your own user folder, with no administrator rights.</span><span lang="fr">La première fois, Windows affiche un encadré bleu. Il le fait pour chaque nouveau petit programme qu'il n'a encore jamais vu, car il ne connaît pas encore son auteur&nbsp;: cliquez sur <b>«&nbsp;Informations complémentaires&nbsp;»</b>, puis sur <b>«&nbsp;Exécuter quand même&nbsp;»</b>. Il s'installe dans votre dossier utilisateur, sans droits d'administrateur.</span></p>
+<ol class="frames">
+<li><div class="fw blue" aria-hidden="true"><i class="ln w7"></i><i class="ln w9"></i><i class="ln w5"></i><u class="mi"><span lang="en">More info</span><span lang="fr">Informations complémentaires</span></u></div>
+<p>1 · <span lang="en">the blue box: click More info</span><span lang="fr">l'encadré bleu&nbsp;: cliquez sur «&nbsp;Informations complémentaires&nbsp;»</span></p></li>
+<li><div class="fw blue" aria-hidden="true"><i class="ln w7"></i><i class="ln w9"></i><u class="mi on"><span lang="en">More info</span><span lang="fr">Informations complémentaires</span></u><b class="run"><span lang="en">Run anyway</span><span lang="fr">Exécuter quand même</span></b></div>
+<p>2 · <span lang="en">a button appears: click Run anyway</span><span lang="fr">un bouton apparaît&nbsp;: cliquez sur «&nbsp;Exécuter quand même&nbsp;»</span></p></li>
+<li><div class="fw setup" aria-hidden="true"><span class="st">underscore<em>_</em></span><i class="pb"><i></i></i><i class="ln w5"></i></div>
+<p>3 · <span lang="en">the setup opens</span><span lang="fr">l'installation s'ouvre</span></p></li>
+</ol>
+<div class="trust">
+<p class="th"><span lang="en">why you can trust it</span><span lang="fr">pourquoi vous pouvez lui faire confiance</span></p>
+<ul>
+<li><span lang="en"><b>Why about 106&nbsp;MB?</b> ffmpeg, a well-known video engine, is inside.</span><span lang="fr"><b>Pourquoi environ 106&nbsp;Mo&nbsp;?</b> ffmpeg, un moteur vidéo très connu, est inclus.</span></li>
+<li><span lang="en"><b>The code is public:</b> <a href="https://github.com/CatWave-dev/underscore">github.com/CatWave-dev/underscore</a></span><span lang="fr"><b>Le code est public&nbsp;:</b> <a href="https://github.com/CatWave-dev/underscore">github.com/CatWave-dev/underscore</a></span></li>
+<li><span lang="en"><a href="https://github.com/CatWave-dev/underscore#what-setup-changes-on-your-pc">what setup changes on your PC</a></span><span lang="fr"><a href="https://github.com/CatWave-dev/underscore#what-setup-changes-on-your-pc">ce que l'installation change sur votre PC</a> (en anglais)</span></li>
+<li><span lang="en"><b>The file's fingerprint</b> (SHA-256) for version 0.10.0:</span><span lang="fr"><b>L'empreinte du fichier</b> (SHA-256) pour la version 0.10.0&nbsp;:</span> <code class="hash">6f26d59f4d45eca6e09ba48d56fd1580aee5a07b5f8253e9938c0af30f2d066b</code>
+<span lang="en">To check it, open PowerShell in the folder where the file was saved (usually Downloads) and type:</span><span lang="fr">Pour la vérifier, ouvrez PowerShell dans le dossier où le fichier a été enregistré (en général Téléchargements) et tapez&nbsp;:</span>
+<span class="cmd"><code id="cmd">Get-FileHash .\Underscore.Setup.exe</code><button type="button" class="copy" data-copy="cmd" hidden><span class="c1"><span lang="en">copy</span><span lang="fr">copier</span></span><span class="c2"><span lang="en">copied</span><span lang="fr">copié</span></span></button></span>
+<span lang="en">The two must match (PowerShell shows it in capitals, that is the same). This fingerprint is for version 0.10.0 only: a newer version has a different one.</span><span lang="fr">Les deux doivent être identiques (PowerShell l'affiche en majuscules, c'est la même chose). Cette empreinte vaut seulement pour la version 0.10.0&nbsp;: une version plus récente en a une autre.</span></li>
+</ul>
 </div>
-<div class="hub"><div lang="en"><video id="demo" src="img/demo.mp4" poster="img/demo-poster.jpg" width="1280" height="720" controls muted loop playsinline preload="none"></video></div><a lang="fr" href="img/demo-fr.gif" target="_blank" rel="noopener"><img src="img/demo-fr.gif" width="1100" height="780" alt="les huit outils, l'un après l'autre"></a></div>
+</div></section>
+
+<section class="pains">
+<h2><span lang="en">pick your pain</span><span lang="fr">choisissez votre souci</span></h2>
+<div class="chips"><a class="chip" href="#tool-squeezer" style="--c:#FF8A4C"><span lang="en">this video is too big</span><span lang="fr">cette vidéo est trop lourde</span></a><a class="chip" href="#tool-caster" style="--c:#6BA8FF"><span lang="en">show all my screens</span><span lang="fr">montrer tous mes écrans</span></a><a class="chip" href="#tool-morpher" style="--c:#B48CFF"><span lang="en">wrong file format</span><span lang="fr">mauvais format de fichier</span></a><a class="chip" href="#tool-cutter" style="--c:#4DD8FF"><span lang="en">cut a clip</span><span lang="fr">couper un clip</span></a><a class="chip" href="#tool-finder" style="--c:#5EEAD4"><span lang="en">where is that file?</span><span lang="fr">où est ce fichier&nbsp;?</span></a><a class="chip" href="#tool-renamer" style="--c:#FF7AD9"><span lang="en">rename 200 photos</span><span lang="fr">renommer 200 photos</span></a><a class="chip" href="#tool-hauler" style="--c:#37F58B"><span lang="en">copy a lot, fast</span><span lang="fr">copier beaucoup, vite</span></a><a class="chip" href="#tool-sizer" style="--c:#FFC857"><span lang="en">my disk is full</span><span lang="fr">mon disque est plein</span></a></div>
 </section>
+
+<div class="waves" aria-hidden="true"><svg class="w1" viewBox="0 0 2400 24" preserveAspectRatio="none" focusable="false"><path d="M0 12 Q50 2 100 12 T200 12 T300 12 T400 12 T500 12 T600 12 T700 12 T800 12 T900 12 T1000 12 T1100 12 T1200 12 T1300 12 T1400 12 T1500 12 T1600 12 T1700 12 T1800 12 T1900 12 T2000 12 T2100 12 T2200 12 T2300 12 T2400 12" fill="none" stroke="#6BA8FF" stroke-width="1.5" vector-effect="non-scaling-stroke" stroke-opacity=".75"/></svg><svg class="w2" viewBox="0 0 2400 24" preserveAspectRatio="none" focusable="false"><path d="M0 12 Q37.5 4 75 12 T150 12 T225 12 T300 12 T375 12 T450 12 T525 12 T600 12 T675 12 T750 12 T825 12 T900 12 T975 12 T1050 12 T1125 12 T1200 12 T1275 12 T1350 12 T1425 12 T1500 12 T1575 12 T1650 12 T1725 12 T1800 12 T1875 12 T1950 12 T2025 12 T2100 12 T2175 12 T2250 12 T2325 12 T2400 12" fill="none" stroke="#B48CFF" stroke-width="1.5" vector-effect="non-scaling-stroke" stroke-opacity=".75"/></svg><svg class="w3" viewBox="0 0 2400 24" preserveAspectRatio="none" focusable="false"><path d="M0 12 Q30 6 60 12 T120 12 T180 12 T240 12 T300 12 T360 12 T420 12 T480 12 T540 12 T600 12 T660 12 T720 12 T780 12 T840 12 T900 12 T960 12 T1020 12 T1080 12 T1140 12 T1200 12 T1260 12 T1320 12 T1380 12 T1440 12 T1500 12 T1560 12 T1620 12 T1680 12 T1740 12 T1800 12 T1860 12 T1920 12 T1980 12 T2040 12 T2100 12 T2160 12 T2220 12 T2280 12 T2340 12 T2400 12" fill="none" stroke="#FF7AD9" stroke-width="1.5" vector-effect="non-scaling-stroke" stroke-opacity=".75"/></svg></div>
 
 <h2><span lang="en">the tools</span><span lang="fr">les outils</span></h2>
 <div class="grid">
-<article class="tool" style="--c:#37F58B">
-<h3><span class="g">&gt;_</span> hauler</h3>
-<p class="tag"><span lang="en">copy and move, fast</span><span lang="fr">copier et déplacer, vite</span></p>
-<p class="d"><span lang="en">Many files at once, a real time estimate, pause and stop. A move keeps the original until its copy is confirmed.</span><span lang="fr">Beaucoup de fichiers à la fois, une vraie estimation du temps, pause et arrêt. Un déplacement garde l'original tant que la copie n'est pas confirmée.</span></p>
-<div class="shot"><a lang="en" href="img/hauler-en.png" target="_blank" rel="noopener"><img src="img/hauler-en.png" width="1330" height="1176" alt="hauler: copy and move, fast" loading="lazy"></a><a lang="fr" href="img/hauler-fr.png" target="_blank" rel="noopener"><img src="img/hauler-fr.png" width="1330" height="1176" alt="hauler : copier et déplacer, vite" loading="lazy"></a></div>
-</article>
-<article class="tool" style="--c:#FFC857">
-<h3><span class="g">%_</span> sizer</h3>
-<p class="tag"><span lang="en">what fills the drive</span><span lang="fr">ce qui remplit le disque</span></p>
-<p class="d"><span lang="en">Scans a drive in seconds, draws it as a map and points at what looks like junk.</span><span lang="fr">Analyse un disque en quelques secondes, le dessine comme une carte et montre ce qui semble inutile.</span></p>
-<div class="shot"><a lang="en" href="img/sizer-en.png" target="_blank" rel="noopener"><img src="img/sizer-en.png" width="1555" height="1151" alt="sizer: what fills the drive" loading="lazy"></a><a lang="fr" href="img/sizer-fr.png" target="_blank" rel="noopener"><img src="img/sizer-fr.png" width="1555" height="1151" alt="sizer : ce qui remplit le disque" loading="lazy"></a></div>
-</article>
-<article class="tool" style="--c:#B48CFF">
-<h3><span class="g">~_</span> morpher</h3>
-<p class="tag"><span lang="en">turn any file into another</span><span lang="fr">changer un fichier en un autre</span></p>
-<p class="d"><span lang="en">Video, sound, pictures, gifs, subtitles: drop files, pick what they become. A result never overwrites anything.</span><span lang="fr">Vidéo, son, images, gifs, sous-titres&nbsp;: déposez des fichiers, choisissez ce qu'ils deviennent. Un résultat n'écrase jamais rien.</span></p>
-<div class="shot"><a lang="en" href="img/morpher-en.png" target="_blank" rel="noopener"><img src="img/morpher-en.png" width="1305" height="901" alt="morpher: turn any file into another" loading="lazy"></a><a lang="fr" href="img/morpher-fr.png" target="_blank" rel="noopener"><img src="img/morpher-fr.png" width="1305" height="901" alt="morpher : changer un fichier en un autre" loading="lazy"></a></div>
-</article>
-<article class="tool" style="--c:#FF8A4C">
-<h3><span class="g">&lt;_</span> squeezer</h3>
+<article class="tool" id="tool-squeezer" tabindex="-1" style="--c:#FF8A4C">
+<h3><span class="g" aria-hidden="true">&lt;_</span> squeezer</h3>
 <p class="tag"><span lang="en">make files and folders smaller</span><span lang="fr">réduire fichiers et dossiers</span></p>
 <p class="d"><span lang="en">Folders into .7z or .zip, archives back into folders, and video or pictures down to the size you need.</span><span lang="fr">Des dossiers en .7z ou .zip, des archives de nouveau en dossiers, et des vidéos ou des images réduites à la taille voulue.</span></p>
 <div class="shot"><a lang="en" href="img/squeezer-en.png" target="_blank" rel="noopener"><img src="img/squeezer-en.png" width="1305" height="901" alt="squeezer: make files and folders smaller" loading="lazy"></a><a lang="fr" href="img/squeezer-fr.png" target="_blank" rel="noopener"><img src="img/squeezer-fr.png" width="1305" height="901" alt="squeezer : réduire fichiers et dossiers" loading="lazy"></a></div>
 </article>
-<article class="tool" style="--c:#4DD8FF">
-<h3><span class="g">/_</span> cutter</h3>
-<p class="tag"><span lang="en">cut, join and fix</span><span lang="fr">couper, assembler, corriger</span></p>
-<p class="d"><span lang="en">A simple editor: cut and join clips, add words, pictures and sound. Also crops and resizes pictures.</span><span lang="fr">Un éditeur simple&nbsp;: couper et assembler des clips, ajouter du texte, des images et du son. Recadre et redimensionne aussi les images.</span></p>
-<div class="shot"><a lang="en" href="img/cutter-en.png" target="_blank" rel="noopener"><img src="img/cutter-en.png" width="1355" height="1026" alt="cutter: cut, join and fix" loading="lazy"></a><a lang="fr" href="img/cutter-fr.png" target="_blank" rel="noopener"><img src="img/cutter-fr.png" width="1355" height="1026" alt="cutter : couper, assembler, corriger" loading="lazy"></a></div>
-</article>
-<article class="tool" style="--c:#FF7AD9">
-<h3><span class="g">#_</span> renamer</h3>
-<p class="tag"><span lang="en">rename many files at once</span><span lang="fr">renommer beaucoup de fichiers</span></p>
-<p class="d"><span lang="en">Type the new name once. Every name is shown first, nothing is replaced, and undo puts it all back.</span><span lang="fr">Tapez le nouveau nom une seule fois. Chaque nom est montré d'abord, rien n'est remplacé, et annuler remet tout en place.</span></p>
-<div class="shot"><a lang="en" href="img/renamer-en.png" target="_blank" rel="noopener"><img src="img/renamer-en.png" width="1305" height="901" alt="renamer: rename many files at once" loading="lazy"></a><a lang="fr" href="img/renamer-fr.png" target="_blank" rel="noopener"><img src="img/renamer-fr.png" width="1305" height="901" alt="renamer : renommer beaucoup de fichiers" loading="lazy"></a></div>
-</article>
-<article class="tool" style="--c:#5EEAD4">
-<h3><span class="g">?_</span> finder</h3>
-<p class="tag"><span lang="en">find a file by its name</span><span lang="fr">chercher un fichier par son nom</span></p>
-<p class="d"><span lang="en">Reads a drive once, then finds as you type. It also lists duplicates, and only calls two files the same after reading both in full.</span><span lang="fr">Lit un disque une fois, puis trouve pendant que vous tapez. Liste aussi les doublons, et ne dit deux fichiers identiques qu'après les avoir lus en entier.</span></p>
-<div class="shot"><a lang="en" href="img/finder-en.png" target="_blank" rel="noopener"><img src="img/finder-en.png" width="1305" height="851" alt="finder: find a file by its name" loading="lazy"></a><a lang="fr" href="img/finder-fr.png" target="_blank" rel="noopener"><img src="img/finder-fr.png" width="1305" height="851" alt="finder : chercher un fichier par son nom" loading="lazy"></a></div>
-</article>
-<article class="tool" style="--c:#6BA8FF">
-<h3><span class="g">+_</span> caster</h3>
+<article class="tool" id="tool-caster" tabindex="-1" style="--c:#6BA8FF">
+<h3><span class="g" aria-hidden="true">+_</span> caster</h3>
 <p class="tag"><span lang="en">all your screens in one picture</span><span lang="fr">tous vos écrans en une image</span></p>
 <p class="d"><span lang="en">Every screen live in one window to share in Discord. No sound, nothing recorded, nothing sent.</span><span lang="fr">Tous les écrans en direct dans une seule fenêtre à partager dans Discord. Aucun son, rien n'est enregistré, rien n'est envoyé.</span></p>
 <div class="shot"><a lang="en" href="img/caster-en.png" target="_blank" rel="noopener"><img src="img/caster-en.png" width="1455" height="851" alt="caster: all your screens in one picture" loading="lazy"></a><a lang="fr" href="img/caster-fr.png" target="_blank" rel="noopener"><img src="img/caster-fr.png" width="1455" height="851" alt="caster : tous vos écrans en une image" loading="lazy"></a></div>
 </article>
+<article class="tool" id="tool-morpher" tabindex="-1" style="--c:#B48CFF">
+<h3><span class="g" aria-hidden="true">~_</span> morpher</h3>
+<p class="tag"><span lang="en">turn any file into another</span><span lang="fr">changer un fichier en un autre</span></p>
+<p class="d"><span lang="en">Video, sound, pictures, gifs, subtitles: drop files, pick what they become. A result never replaces anything.</span><span lang="fr">Vidéo, son, images, gifs, sous-titres&nbsp;: déposez des fichiers, choisissez ce qu'ils deviennent. Un résultat ne remplace jamais rien.</span></p>
+<div class="shot"><a lang="en" href="img/morpher-en.png" target="_blank" rel="noopener"><img src="img/morpher-en.png" width="1305" height="901" alt="morpher: turn any file into another" loading="lazy"></a><a lang="fr" href="img/morpher-fr.png" target="_blank" rel="noopener"><img src="img/morpher-fr.png" width="1305" height="901" alt="morpher : changer un fichier en un autre" loading="lazy"></a></div>
+</article>
+<article class="tool" id="tool-cutter" tabindex="-1" style="--c:#4DD8FF">
+<h3><span class="g" aria-hidden="true">/_</span> cutter</h3>
+<p class="tag"><span lang="en">cut, join and fix</span><span lang="fr">couper, assembler, corriger</span></p>
+<p class="d"><span lang="en">A simple editor: cut and join clips, add words, pictures and sound. Also crops and resizes pictures.</span><span lang="fr">Un éditeur simple&nbsp;: couper et assembler des séquences vidéo, ajouter du texte, des images et du son. Recadre et redimensionne aussi les images.</span></p>
+<div class="shot"><a lang="en" href="img/cutter-en.png" target="_blank" rel="noopener"><img src="img/cutter-en.png" width="1355" height="1026" alt="cutter: cut, join and fix" loading="lazy"></a><a lang="fr" href="img/cutter-fr.png" target="_blank" rel="noopener"><img src="img/cutter-fr.png" width="1355" height="1026" alt="cutter : couper, assembler, corriger" loading="lazy"></a></div>
+</article>
+<article class="tool" id="tool-finder" tabindex="-1" style="--c:#5EEAD4">
+<h3><span class="g" aria-hidden="true">?_</span> finder</h3>
+<p class="tag"><span lang="en">find a file by its name</span><span lang="fr">chercher un fichier par son nom</span></p>
+<p class="d"><span lang="en">Reads a drive once, then finds as you type. It also lists duplicates, and only calls two files the same after reading both in full.</span><span lang="fr">Lit un disque une fois, puis trouve pendant que vous tapez. Liste aussi les doublons, et ne déclare deux fichiers identiques qu'après les avoir lus en entier.</span></p>
+<div class="shot"><a lang="en" href="img/finder-en.png" target="_blank" rel="noopener"><img src="img/finder-en.png" width="1305" height="851" alt="finder: find a file by its name" loading="lazy"></a><a lang="fr" href="img/finder-fr.png" target="_blank" rel="noopener"><img src="img/finder-fr.png" width="1305" height="851" alt="finder : chercher un fichier par son nom" loading="lazy"></a></div>
+</article>
+<article class="tool" id="tool-renamer" tabindex="-1" style="--c:#FF7AD9">
+<h3><span class="g" aria-hidden="true">#_</span> renamer</h3>
+<p class="tag"><span lang="en">rename many files at once</span><span lang="fr">renommer beaucoup de fichiers</span></p>
+<p class="d"><span lang="en">Type the new name once. Every name is shown first, nothing is replaced, and undo puts it all back.</span><span lang="fr">Tapez le nouveau nom une seule fois. Chaque nom est montré d'abord, rien n'est remplacé, et annuler remet tout en place.</span></p>
+<div class="shot"><a lang="en" href="img/renamer-en.png" target="_blank" rel="noopener"><img src="img/renamer-en.png" width="1305" height="901" alt="renamer: rename many files at once" loading="lazy"></a><a lang="fr" href="img/renamer-fr.png" target="_blank" rel="noopener"><img src="img/renamer-fr.png" width="1305" height="901" alt="renamer : renommer beaucoup de fichiers" loading="lazy"></a></div>
+</article>
+<article class="tool" id="tool-hauler" tabindex="-1" style="--c:#37F58B">
+<h3><span class="g" aria-hidden="true">&gt;_</span> hauler</h3>
+<p class="tag"><span lang="en">copy and move, fast</span><span lang="fr">copier et déplacer, vite</span></p>
+<p class="d"><span lang="en">Many files at once, a real time estimate, pause and stop. A move keeps the original until its copy is confirmed.</span><span lang="fr">Beaucoup de fichiers à la fois, une vraie estimation du temps, pause et arrêt. Un déplacement garde l'original tant que la copie n'est pas vérifiée.</span></p>
+<div class="shot"><a lang="en" href="img/hauler-en.png" target="_blank" rel="noopener"><img src="img/hauler-en.png" width="1330" height="1176" alt="hauler: copy and move, fast" loading="lazy"></a><a lang="fr" href="img/hauler-fr.png" target="_blank" rel="noopener"><img src="img/hauler-fr.png" width="1330" height="1176" alt="hauler : copier et déplacer, vite" loading="lazy"></a></div>
+</article>
+<article class="tool" id="tool-sizer" tabindex="-1" style="--c:#FFC857">
+<h3><span class="g" aria-hidden="true">%_</span> sizer</h3>
+<p class="tag"><span lang="en">what fills the drive</span><span lang="fr">ce qui remplit le disque</span></p>
+<p class="d"><span lang="en">Scans a drive in seconds, draws it as a map and points at what looks like junk.</span><span lang="fr">Analyse un disque en quelques secondes, en fait une carte et montre ce qui semble inutile.</span></p>
+<div class="shot"><a lang="en" href="img/sizer-en.png" target="_blank" rel="noopener"><img src="img/sizer-en.png" width="1555" height="1151" alt="sizer: what fills the drive" loading="lazy"></a><a lang="fr" href="img/sizer-fr.png" target="_blank" rel="noopener"><img src="img/sizer-fr.png" width="1555" height="1151" alt="sizer : ce qui remplit le disque" loading="lazy"></a></div>
+</article>
 </div>
+
+<div class="waves" aria-hidden="true"><svg class="w1" viewBox="0 0 2400 24" preserveAspectRatio="none" focusable="false"><path d="M0 12 Q50 2 100 12 T200 12 T300 12 T400 12 T500 12 T600 12 T700 12 T800 12 T900 12 T1000 12 T1100 12 T1200 12 T1300 12 T1400 12 T1500 12 T1600 12 T1700 12 T1800 12 T1900 12 T2000 12 T2100 12 T2200 12 T2300 12 T2400 12" fill="none" stroke="#6BA8FF" stroke-width="1.5" vector-effect="non-scaling-stroke" stroke-opacity=".75"/></svg><svg class="w2" viewBox="0 0 2400 24" preserveAspectRatio="none" focusable="false"><path d="M0 12 Q37.5 4 75 12 T150 12 T225 12 T300 12 T375 12 T450 12 T525 12 T600 12 T675 12 T750 12 T825 12 T900 12 T975 12 T1050 12 T1125 12 T1200 12 T1275 12 T1350 12 T1425 12 T1500 12 T1575 12 T1650 12 T1725 12 T1800 12 T1875 12 T1950 12 T2025 12 T2100 12 T2175 12 T2250 12 T2325 12 T2400 12" fill="none" stroke="#B48CFF" stroke-width="1.5" vector-effect="non-scaling-stroke" stroke-opacity=".75"/></svg><svg class="w3" viewBox="0 0 2400 24" preserveAspectRatio="none" focusable="false"><path d="M0 12 Q30 6 60 12 T120 12 T180 12 T240 12 T300 12 T360 12 T420 12 T480 12 T540 12 T600 12 T660 12 T720 12 T780 12 T840 12 T900 12 T960 12 T1020 12 T1080 12 T1140 12 T1200 12 T1260 12 T1320 12 T1380 12 T1440 12 T1500 12 T1560 12 T1620 12 T1680 12 T1740 12 T1800 12 T1860 12 T1920 12 T1980 12 T2040 12 T2100 12 T2160 12 T2220 12 T2280 12 T2340 12 T2400 12" fill="none" stroke="#FF7AD9" stroke-width="1.5" vector-effect="non-scaling-stroke" stroke-opacity=".75"/></svg></div>
 
 <h2><span lang="en">two shortcuts</span><span lang="fr">deux raccourcis</span></h2>
 <div class="two">
-<div class="box"><b><span lang="en">the wheel</span><span lang="fr">la roue</span></b><p><span lang="en">Hold shift while you drag files in Explorer, and a round menu of what can be done with them opens under the pointer.</span><span lang="fr">Maintenez shift en faisant glisser des fichiers dans l'Explorateur, et un menu rond de ce qu'on peut en faire s'ouvre sous le pointeur.</span></p></div>
-<div class="box"><b><span lang="en">the right-click menu</span><span lang="fr">le menu du clic droit</span></b><p><span lang="en">Right-click files or a folder, then "Underscore". However many things are selected, one window opens with all of them.</span><span lang="fr">Clic droit sur des fichiers ou un dossier, puis «&nbsp;Underscore&nbsp;». Quel que soit le nombre d'éléments sélectionnés, une seule fenêtre s'ouvre avec tous.</span></p></div>
+<div class="box"><b><span lang="en">the wheel</span><span lang="fr">la roue</span></b><p><span lang="en">Hold shift while you drag files in Explorer: a round menu of actions opens under the pointer.</span><span lang="fr">Maintenez la touche shift en faisant glisser des fichiers dans l'Explorateur&nbsp;: un menu rond d'actions s'ouvre sous le pointeur.</span></p></div>
+<div class="box"><b><span lang="en">the right-click menu</span><span lang="fr">le menu du clic droit</span></b><p><span lang="en">Right-click files or a folder, then choose "Underscore". However many things are selected, one window opens with all of them.</span><span lang="fr">Faites un clic droit sur des fichiers ou un dossier, puis choisissez «&nbsp;Underscore&nbsp;». Quel que soit le nombre d'éléments sélectionnés, une seule fenêtre s'ouvre avec tous.</span></p></div>
 </div>
+<div class="wclip"><figure class="clip"><video data-auto src="img/clip-wheel.mp4" poster="img/clip-wheel-poster.jpg" width="1280" height="720" controls muted loop playsinline preload="none" aria-label="short clip: the wheel opening while files are dragged with shift held" data-al-en="short clip: the wheel opening while files are dragged with shift held" data-al-fr="court clip : la roue qui s&#x27;ouvre quand on fait glisser des fichiers avec shift"><a href="img/clip-wheel.gif"><span lang="en">see it as a gif</span><span lang="fr">la voir en gif</span></a></video><figcaption><span lang="en">the wheel: hold shift while you drag</span><span lang="fr">la roue&nbsp;: maintenez shift en faisant glisser</span></figcaption></figure></div>
+
+<h2><span lang="en">the full tour</span><span lang="fr">la visite complète</span></h2>
+<div class="hub"><div lang="en"><video id="demo" data-auto src="img/demo.mp4" poster="img/demo-poster.jpg" width="1280" height="720" controls muted loop playsinline preload="none" aria-label="demo video of underscore_: the wheel, the right-click menu, then each tool in use"></video></div><a lang="fr" href="img/demo-fr.gif" target="_blank" rel="noopener"><img src="img/demo-fr.gif" width="800" height="567" loading="lazy" alt="les huit outils, l'un après l'autre"></a><p class="cap"><span lang="en">76 seconds: the wheel, the right-click menu, then each tool in use. A staged demo: the tools' windows are real, the desktop around them is made up.</span><span lang="fr">Les huit outils en français, l'un après l'autre. Il existe aussi une <a href="img/demo.mp4">vidéo de 76&nbsp;secondes</a>, en anglais&nbsp;: la roue, le menu du clic droit, puis chaque outil en action. Une démo mise en scène&nbsp;: les fenêtres des outils sont réelles, le bureau autour est inventé.</span></p></div>
+
+<div class="waves" aria-hidden="true"><svg class="w1" viewBox="0 0 2400 24" preserveAspectRatio="none" focusable="false"><path d="M0 12 Q50 2 100 12 T200 12 T300 12 T400 12 T500 12 T600 12 T700 12 T800 12 T900 12 T1000 12 T1100 12 T1200 12 T1300 12 T1400 12 T1500 12 T1600 12 T1700 12 T1800 12 T1900 12 T2000 12 T2100 12 T2200 12 T2300 12 T2400 12" fill="none" stroke="#6BA8FF" stroke-width="1.5" vector-effect="non-scaling-stroke" stroke-opacity=".75"/></svg><svg class="w2" viewBox="0 0 2400 24" preserveAspectRatio="none" focusable="false"><path d="M0 12 Q37.5 4 75 12 T150 12 T225 12 T300 12 T375 12 T450 12 T525 12 T600 12 T675 12 T750 12 T825 12 T900 12 T975 12 T1050 12 T1125 12 T1200 12 T1275 12 T1350 12 T1425 12 T1500 12 T1575 12 T1650 12 T1725 12 T1800 12 T1875 12 T1950 12 T2025 12 T2100 12 T2175 12 T2250 12 T2325 12 T2400 12" fill="none" stroke="#B48CFF" stroke-width="1.5" vector-effect="non-scaling-stroke" stroke-opacity=".75"/></svg><svg class="w3" viewBox="0 0 2400 24" preserveAspectRatio="none" focusable="false"><path d="M0 12 Q30 6 60 12 T120 12 T180 12 T240 12 T300 12 T360 12 T420 12 T480 12 T540 12 T600 12 T660 12 T720 12 T780 12 T840 12 T900 12 T960 12 T1020 12 T1080 12 T1140 12 T1200 12 T1260 12 T1320 12 T1380 12 T1440 12 T1500 12 T1560 12 T1620 12 T1680 12 T1740 12 T1800 12 T1860 12 T1920 12 T1980 12 T2040 12 T2100 12 T2160 12 T2220 12 T2280 12 T2340 12 T2400 12" fill="none" stroke="#FF7AD9" stroke-width="1.5" vector-effect="non-scaling-stroke" stroke-opacity=".75"/></svg></div>
 
 <h2><span lang="en">what it will not do</span><span lang="fr">ce qu'il ne fera pas</span></h2>
 <ul class="no">
-<li><span lang="en">It never goes online.</span><span lang="fr">Il ne va jamais sur internet.</span></li>
+<li><span lang="en">It never goes online.</span><span lang="fr">Il ne se connecte jamais à internet.</span></li>
 <li><span lang="en">It never deletes or replaces a file unless you asked for exactly that.</span><span lang="fr">Il ne supprime ni ne remplace jamais un fichier sans que vous l'ayez demandé.</span></li>
 <li><span lang="en">It needs no administrator rights.</span><span lang="fr">Il ne demande aucun droit d'administrateur.</span></li>
 <li><span lang="en">Uninstalling removes everything it made, and nothing else.</span><span lang="fr">La désinstallation enlève tout ce qu'il a créé, et rien d'autre.</span></li>
 </ul>
 
 <div class="again">
-<a class="dl" href="https://github.com/CatWave-dev/underscore/releases/latest/download/Underscore.Setup.exe">[ <span lang="en">DOWNLOAD</span><span lang="fr">TÉLÉCHARGER</span> ]</a>
+<a class="dl" href="https://github.com/CatWave-dev/underscore/releases/latest/download/Underscore.Setup.exe" aria-label="Download Underscore Setup, about 106 MB" data-al-en="Download Underscore Setup, about 106 MB" data-al-fr="Télécharger Underscore Setup, environ 106 Mo"><span class="br" aria-hidden="true">[ </span><span class="lbl"><span lang="en">DOWNLOAD</span><span lang="fr">TÉLÉCHARGER</span></span><span class="prog" hidden><span lang="en">DOWNLOADING_</span><span lang="fr">TÉLÉCHARGEMENT_</span><span class="bar" aria-hidden="true"></span></span><span class="br" aria-hidden="true"> ]</span></a>
 <p class="meta"><span lang="en">Windows 10 or 11, 64-bit · about 106&nbsp;MB · English and French</span><span lang="fr">Windows 10 ou 11, 64&nbsp;bits · environ 106&nbsp;Mo · français et anglais</span></p>
 </div>
 </main>
@@ -162,21 +254,70 @@ footer .r{margin-left:auto;text-align:right}
 <footer>
 <img src="img/cat.png" width="34" height="34" alt="">
 <span><span lang="en">made by catwave_ with Claude</span><span lang="fr">fait par catwave_ avec Claude</span></span>
-<span class="r"><a href="https://github.com/CatWave-dev/underscore"><span lang="en">the code on GitHub</span><span lang="fr">le code sur GitHub</span></a> · <a href="https://github.com/CatWave-dev/underscore/issues"><span lang="en">report a problem</span><span lang="fr">signaler un problème</span></a><br><span lang="en">ffmpeg and 7-Zip are inside and keep <a href="https://github.com/CatWave-dev/underscore/blob/main/THIRD-PARTY.md">their own licences</a></span><span lang="fr">ffmpeg et 7-Zip sont inclus et gardent <a href="https://github.com/CatWave-dev/underscore/blob/main/THIRD-PARTY.md">leurs propres licences</a></span></span>
+<span class="r"><a href="https://github.com/CatWave-dev/underscore"><span lang="en">the code on GitHub</span><span lang="fr">le code sur GitHub</span></a> · <a href="https://github.com/CatWave-dev/underscore/issues"><span lang="en">report a problem</span><span lang="fr">signaler un problème</span></a><br><span lang="en">ffmpeg and 7-Zip, other people's programs, are inside and keep <a href="https://github.com/CatWave-dev/underscore/blob/main/THIRD-PARTY.md">their own licences</a></span><span lang="fr">ffmpeg et 7-Zip, des programmes d'autres auteurs, sont inclus et gardent <a href="https://github.com/CatWave-dev/underscore/blob/main/THIRD-PARTY.md">leurs propres licences</a></span><br><span lang="en">this page asks GitHub once for the latest version number; the programs themselves never go online</span><span lang="fr">cette page demande une fois à GitHub le numéro de la dernière version&nbsp;; les programmes eux-mêmes ne se connectent jamais à internet</span></span>
 </footer>
 </div>
 <script>
 (function(){
-  var K='underscore-lang',root=document.documentElement,bs=document.querySelectorAll('.lang button');
-  function set(l,keep){root.lang=l;root.dataset.lang=l;for(var i=0;i<bs.length;i++)bs[i].setAttribute('aria-pressed',bs[i].dataset.set===l?'true':'false');
+  var root=document.documentElement;
+  var motion=!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: no-preference)').matches);
+  var io='IntersectionObserver' in window;
+  var K='underscore-lang',bs=document.querySelectorAll('.lang button');
+  function set(l,keep){root.lang=l;root.dataset.lang=l;
+    for(var i=0;i<bs.length;i++)bs[i].setAttribute('aria-pressed',bs[i].dataset.set===l?'true':'false');
+    var a=document.querySelectorAll('[data-al-en]');for(var j=0;j<a.length;j++)a[j].setAttribute('aria-label',a[j].getAttribute('data-al-'+l));
     document.title=l==='fr'?'underscore_ · petits outils, un seul endroit':'underscore_ · small tools, one place';
-    var v=document.getElementById('demo');if(v){if(l==='en'){var pr=v.play();if(pr&&pr.catch)pr.catch(function(){})}else{v.pause()}}
     if(keep){try{localStorage.setItem(K,l)}catch(e){}}}
   var s=null;try{s=localStorage.getItem(K)}catch(e){}
   set(s==='fr'||s==='en'?s:((navigator.language||'en').toLowerCase().indexOf('fr')===0?'fr':'en'),false);
   for(var i=0;i<bs.length;i++)bs[i].addEventListener('click',function(){set(this.dataset.set,true)});
-  fetch('https://api.github.com/repos/CatWave-dev/underscore/releases/latest').then(function(r){return r.ok?r.json():null}).then(function(d){
-    if(d&&d.tag_name){document.getElementById('ver').textContent=d.tag_name.replace(/^v/,'version ')+' · '}}).catch(function(){});
+  var sw=document.querySelector('.lang');if(sw)sw.hidden=false;
+
+  // videos: play by themselves only when motion is welcome and at least half of the video is in view
+  var vids=document.querySelectorAll('video[data-auto]');
+  if(motion&&io){
+    var vo=new IntersectionObserver(function(es){es.forEach(function(e){var v=e.target;v._vis=e.isIntersecting&&e.intersectionRatio>=0.5;
+      if(v._vis&&!v._user){var p=v.play();if(p&&p.catch)p.catch(function(){})}else if(!v._vis&&!v.paused){v.pause()}})},{threshold:[0,0.5,1]});
+    for(var k=0;k<vids.length;k++){vids[k].addEventListener('pause',function(){if(this._vis)this._user=1});
+      vids[k].addEventListener('play',function(){this._user=0});vo.observe(vids[k])}
+  }
+
+  // tool cards rise once when they first come into view
+  var cards=document.querySelectorAll('.tool');
+  if(motion&&io){
+    var co=new IntersectionObserver(function(es){var n=0;es.forEach(function(e){if(!e.isIntersecting)return;var c=e.target;
+      c.style.transitionDelay=(n++*60)+'ms';c.classList.add('in');co.unobserve(c);
+      setTimeout(function(){c.style.transitionDelay=''},900)})},{threshold:0.12});
+    for(var m=0;m<cards.length;m++){cards[m].classList.add('rv');co.observe(cards[m])}
+  }
+
+  // "pick your pain": jump to the card (the link does that) and make it pulse once
+  var chips=document.querySelectorAll('a.chip');
+  for(var c2=0;c2<chips.length;c2++)chips[c2].addEventListener('click',function(){
+    var card=document.getElementById(this.getAttribute('href').slice(1));if(!card)return;
+    card.classList.add('in');card.classList.remove('pulse');void card.offsetWidth;card.classList.add('pulse');
+    setTimeout(function(){card.classList.remove('pulse')},1600)});
+
+  // DOWNLOAD: the browser starts the file right away; only the label changes for about 2 seconds
+  var dls=document.querySelectorAll('a.dl');
+  for(var d=0;d<dls.length;d++)dls[d].addEventListener('click',function(){
+    var a=this;if(a._busy)return;a._busy=1;
+    var lb=a.querySelector('.lbl'),pg=a.querySelector('.prog'),bar=a.querySelector('.bar'),N=8,n=0;
+    function draw(){bar.textContent=new Array(n+1).join('\u2588')+new Array(N-n+1).join('\u2591')}
+    function done(){lb.hidden=false;pg.hidden=true;a._busy=0}
+    lb.hidden=true;pg.hidden=false;
+    if(motion){draw();var iv=setInterval(function(){n++;draw();if(n>=N){clearInterval(iv);setTimeout(done,300)}},215)}
+    else{n=N;draw();setTimeout(done,2000)}});
+
+  // copy button for the PowerShell line
+  var cps=document.querySelectorAll('button.copy');
+  if(navigator.clipboard&&navigator.clipboard.writeText)for(var p=0;p<cps.length;p++){cps[p].hidden=false;
+    cps[p].addEventListener('click',function(){var b=this,el=document.getElementById(b.getAttribute('data-copy'));
+      navigator.clipboard.writeText(el.textContent).then(function(){b.classList.add('ok');setTimeout(function(){b.classList.remove('ok')},1500)},function(){})})}
+
+  // the one network request: GitHub's API for the latest version number
+  fetch('https://api.github.com/repos/CatWave-dev/underscore/releases/latest').then(function(r){return r.ok?r.json():null}).then(function(x){
+    if(x&&x.tag_name){document.getElementById('ver').textContent=x.tag_name.replace(/^v/,'version ')+' · '}}).catch(function(){});
 })();
 </script>
 </body>
