@@ -11,8 +11,8 @@ No account, no internet, no ads, no telemetry.
 
 ## Download
 
-**[Underscore Setup.exe](https://github.com/CatWave-dev/underscore/releases/latest)** · Windows 10 or 11, 64-bit ·
-about 106 MB · English and French
+**[Underscore Setup.exe](https://github.com/CatWave-dev/underscore/releases/latest/download/Underscore.Setup.exe)** · Windows 10 or 11, 64-bit ·
+about 106 MB · English and French · [the download page](https://catwave-dev.github.io/underscore/)
 
 - One file, nothing else needed. It installs into your own user folder: no administrator.
 - It is not signed, so Windows shows a blue box the first time: **More info → Run anyway**.
