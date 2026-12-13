@@ -7,7 +7,9 @@ No account, no internet, no ads, no telemetry.
 [![downloads](https://img.shields.io/github/downloads/CatWave-dev/underscore/total?color=B48CFF)](https://github.com/CatWave-dev/underscore/releases)
 ![Windows 10 and 11](https://img.shields.io/badge/Windows-10%20%7C%2011-6BA8FF)
 
-[![the eight tools, one after the other](docs/demo.gif)](https://github.com/CatWave-dev/underscore/releases/latest)
+https://github.com/user-attachments/assets/c5a669cf-fc5b-401d-ada2-2f233c7c2d8d
+
+<sub>76 seconds: the wheel, the right-click menu, then each tool in use. A staged demo: the tools' windows are real, the desktop around them is made up.</sub>
 
 ## Download
 
