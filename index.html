@@ -40,7 +40,7 @@ h1{font-size:clamp(30px,5.2vw,52px);line-height:1.15;color:var(--white);margin:0
 .note{border:1px solid var(--line);border-left:3px solid #6BA8FF;background:var(--panel);padding:12px 16px;margin:22px 0 0;font-size:14px;max-width:52em;color:var(--text)}
 .note b{color:var(--white)}
 .shot a{display:block}
-.shot img,.hub img{display:block;width:100%;height:auto;border:1px solid var(--line)}
+.shot img,.hub img,.hub video{display:block;width:100%;height:auto;border:1px solid var(--line);background:#0B0E14}
 h2{font-size:15px;font-weight:400;color:var(--dim);margin:64px 0 18px;display:flex;align-items:center;gap:14px}
 h2::after{content:"";flex:1;border-top:1px solid var(--line)}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,470px),1fr));gap:18px}
@@ -84,7 +84,7 @@ footer .r{margin-left:auto;text-align:right}
 <p class="meta"><span id="ver"></span><span lang="en">Windows 10 or 11, 64-bit · about 106&nbsp;MB · English and French</span><span lang="fr">Windows 10 ou 11, 64&nbsp;bits · environ 106&nbsp;Mo · français et anglais</span></p>
 <p class="note"><span lang="en"><b>The first time, Windows shows a blue box</b>, because the file is not signed: click <b>More info</b>, then <b>Run anyway</b>. It installs into your own user folder, with no administrator rights.</span><span lang="fr"><b>La première fois, Windows affiche un encadré bleu</b>, car le fichier n'est pas signé&nbsp;: cliquez sur <b>Informations complémentaires</b>, puis sur <b>Exécuter quand même</b>. Il s'installe dans votre dossier d'utilisateur, sans droits d'administrateur.</span></p>
 </div>
-<div class="hub"><a lang="en" href="img/demo-en.gif" target="_blank" rel="noopener"><img src="img/demo-en.gif" width="1100" height="780" alt="the eight tools, one after the other"></a><a lang="fr" href="img/demo-fr.gif" target="_blank" rel="noopener"><img src="img/demo-fr.gif" width="1100" height="780" alt="les huit outils, l&#x27;un après l&#x27;autre"></a></div>
+<div class="hub"><div lang="en"><video id="demo" src="img/demo.mp4" poster="img/demo-poster.jpg" width="1280" height="720" controls muted loop playsinline preload="none"></video></div><a lang="fr" href="img/demo-fr.gif" target="_blank" rel="noopener"><img src="img/demo-fr.gif" width="1100" height="780" alt="les huit outils, l'un après l'autre"></a></div>
 </section>
 
 <h2><span lang="en">the tools</span><span lang="fr">les outils</span></h2>
@@ -170,6 +170,7 @@ footer .r{margin-left:auto;text-align:right}
   var K='underscore-lang',root=document.documentElement,bs=document.querySelectorAll('.lang button');
   function set(l,keep){root.lang=l;root.dataset.lang=l;for(var i=0;i<bs.length;i++)bs[i].setAttribute('aria-pressed',bs[i].dataset.set===l?'true':'false');
     document.title=l==='fr'?'underscore_ · petits outils, un seul endroit':'underscore_ · small tools, one place';
+    var v=document.getElementById('demo');if(v){if(l==='en'){var pr=v.play();if(pr&&pr.catch)pr.catch(function(){})}else{v.pause()}}
     if(keep){try{localStorage.setItem(K,l)}catch(e){}}}
   var s=null;try{s=localStorage.getItem(K)}catch(e){}
   set(s==='fr'||s==='en'?s:((navigator.language||'en').toLowerCase().indexOf('fr')===0?'fr':'en'),false);
