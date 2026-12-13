@@ -1,0 +1,26 @@
+Underscore
+Copyright (c) 2026 CatWave-dev. All rights reserved.
+
+This is not open-source software. The source code is published so that anyone
+can read it and see what the program does.
+
+You may:
+  - download and run the released program (Underscore Setup.exe) for your own
+    use, free of charge;
+  - read the source code, and build it for your own use.
+
+You may not, without written permission from the author:
+  - redistribute, sell or sublicense the program or its source code, in whole
+    or in part;
+  - publish changed versions of it.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHOR BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN
+ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+This notice covers Underscore's own code only. The setup file also contains
+two programs by other people, which keep their own licences: see
+THIRD-PARTY.md.

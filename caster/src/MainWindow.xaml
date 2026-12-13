@@ -1,0 +1,250 @@
+<Window x:Class="Caster.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:w="clr-namespace:Words"
+        Title="caster · settings (not this one)" Width="1180" Height="720" MinWidth="560" MinHeight="360"
+        Background="#080A0E" Foreground="#D7E3F3"
+        FontFamily="Cascadia Mono, Cascadia Code, Consolas, Courier New" FontSize="13"
+        Closing="OnWindowClosing" PreviewKeyDown="OnKey"
+        UseLayoutRounding="True" SnapsToDevicePixels="True">
+    <Window.Resources>
+        <SolidColorBrush x:Key="Bg" Color="#080A0E"/>
+        <SolidColorBrush x:Key="Panel" Color="#0D1118"/>
+        <SolidColorBrush x:Key="Line" Color="#1E2A3A"/>
+        <SolidColorBrush x:Key="LineHi" Color="#3D5A80"/>
+        <SolidColorBrush x:Key="Text" Color="#D7E3F3"/>
+        <SolidColorBrush x:Key="Bright" Color="#EDF4FF"/>
+        <SolidColorBrush x:Key="Dim" Color="#7F93AD"/>
+        <SolidColorBrush x:Key="Faint" Color="#47566A"/>
+        <SolidColorBrush x:Key="Accent" Color="#6BA8FF"/>
+        <SolidColorBrush x:Key="Amber" Color="#FFC857"/>
+        <SolidColorBrush x:Key="Red" Color="#FF6B5E"/>
+
+        <Style x:Key="Link" TargetType="Button">
+            <Setter Property="Foreground" Value="{StaticResource Dim}"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="IsTabStop" Value="False"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="Transparent">
+                            <ContentPresenter RecognizesAccessKey="False"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Foreground" Value="{StaticResource Accent}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="Btn" TargetType="Button">
+            <Setter Property="Foreground" Value="{StaticResource Text}"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderBrush" Value="{StaticResource Line}"/>
+            <Setter Property="Padding" Value="10,2"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="IsTabStop" Value="False"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="B" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="False"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="B" Property="BorderBrush" Value="{StaticResource Accent}"/>
+                                <Setter TargetName="B" Property="Background" Value="#101A2A"/>
+                                <Setter Property="Foreground" Value="{StaticResource Bright}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="Pill" TargetType="ToggleButton">
+            <Setter Property="Foreground" Value="{StaticResource Dim}"/>
+            <Setter Property="Padding" Value="9,2"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="IsTabStop" Value="False"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <Border x:Name="B" Background="Transparent" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="False"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Foreground" Value="{StaticResource Bright}"/>
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="B" Property="Background" Value="{StaticResource Accent}"/>
+                                <Setter Property="Foreground" Value="#04101F"/>
+                                <Setter Property="FontWeight" Value="Bold"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- a text checkbox: [x] or [ ] -->
+        <Style x:Key="Check" TargetType="CheckBox">
+            <Setter Property="Foreground" Value="{StaticResource Dim}"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="IsTabStop" Value="False"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="CheckBox">
+                        <StackPanel Orientation="Horizontal" Background="Transparent">
+                            <TextBlock x:Name="Mark" Text="[ ]" Foreground="{StaticResource Faint}" VerticalAlignment="Center"/>
+                            <ContentPresenter Margin="6,0,0,0" VerticalAlignment="Center" RecognizesAccessKey="False"/>
+                        </StackPanel>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Mark" Property="Text" Value="{w:T '[x]'}"/>
+                                <Setter TargetName="Mark" Property="Foreground" Value="{StaticResource Accent}"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Foreground" Value="{StaticResource Bright}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style TargetType="ToolTip">
+            <Setter Property="Background" Value="#0D1118"/>
+            <Setter Property="Foreground" Value="{StaticResource Text}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource LineHi}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="FontFamily" Value="Cascadia Mono, Consolas"/>
+            <Setter Property="Padding" Value="8,4"/>
+        </Style>
+
+        <!-- the right-click menus (on a tile, and on the icon near the clock) -->
+        <Style TargetType="ContextMenu">
+            <Setter Property="Background" Value="#0D1118"/>
+            <Setter Property="Foreground" Value="{StaticResource Text}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource LineHi}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="FontFamily" Value="Cascadia Mono, Consolas"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ContextMenu">
+                        <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" Padding="4">
+                            <StackPanel IsItemsHost="True"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style TargetType="MenuItem">
+            <Setter Property="Foreground" Value="{StaticResource Text}"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="MenuItem">
+                        <Border x:Name="B" Background="Transparent" Padding="12,5,24,5">
+                            <ContentPresenter ContentSource="Header" RecognizesAccessKey="False"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsHighlighted" Value="True">
+                                <Setter TargetName="B" Property="Background" Value="#16233A"/>
+                                <Setter Property="Foreground" Value="{StaticResource Bright}"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Foreground" Value="{StaticResource Faint}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style TargetType="Separator">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Separator">
+                        <Border Height="1" Background="{StaticResource Line}" Margin="6,4"/>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Border x:Name="Root" Background="{StaticResource Bg}" Padding="16,10,16,10">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- header: the family's header; the state tag has a fixed width, right-aligned (F1) -->
+            <DockPanel Grid.Row="0" Margin="2,0,0,2">
+                <TextBlock x:Name="StateTag" DockPanel.Dock="Right" Width="130" TextAlignment="Right" Text="[ live ]" Foreground="{StaticResource Accent}" VerticalAlignment="Bottom" FontWeight="Bold"/>
+                <TextBlock VerticalAlignment="Bottom" TextTrimming="CharacterEllipsis"><Run Text="+ caster" Foreground="{StaticResource Accent}" FontSize="22" FontWeight="Bold"/><Run Text="_" Foreground="{StaticResource Accent}" FontSize="22"/><Run Text="   all your screens in one picture" Foreground="{StaticResource Dim}"/></TextBlock>
+            </DockPanel>
+
+            <!-- the views, the screens -->
+            <DockPanel Grid.Row="1" Margin="0,10,0,0" LastChildFill="False">
+                <Border BorderBrush="{StaticResource Line}" BorderThickness="1" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal">
+                        <ToggleButton x:Name="AllBtn" Style="{StaticResource Pill}" Content="all" Tag="all" Click="OnView" ToolTip="every screen, as they stand on your desk (0 here, ctrl+alt+F10 in every program)"/>
+                        <ToggleButton x:Name="OneBtn" Style="{StaticResource Pill}" Content="one" Tag="one" Click="OnView" ToolTip="the chosen screen alone: click a screen in the picture to choose it, double-click to show it alone (1, 2, 3… here, ctrl+alt+F1, F2, F3… in every program)"/>
+                        <ToggleButton x:Name="FollowBtn" Style="{StaticResource Pill}" Content="follow" Tag="follow" Click="OnView" ToolTip="the screen your mouse is on, alone (f here, ctrl+alt+End in every program). a hidden screen is never shown"/>
+                        <ToggleButton x:Name="BigBtn" Style="{StaticResource Pill}" Content="one big" Tag="big" Click="OnView" ToolTip="the chosen screen big, the others small (b here, ctrl+alt+F11 in every program)"/>
+                        <ToggleButton x:Name="MineBtn" Style="{StaticResource Pill}" Content="my layout" Tag="mine" Click="OnView" ToolTip="the screens where you put them"/>
+                    </StackPanel>
+                </Border>
+                <Button x:Name="ArrangeBtn" Style="{StaticResource Btn}" Content="arrange" Click="OnArrange" Margin="10,0,0,0" VerticalAlignment="Center" Visibility="Collapsed"
+                        ToolTip="move and size the screens by hand (esc or click again when done)"/>
+                <CheckBox x:Name="FollowBox" Style="{StaticResource Check}" Content="the big one follows the mouse" Click="OnFollow" Margin="14,0,0,0" VerticalAlignment="Center" Visibility="Collapsed"
+                          ToolTip="in &quot;one big&quot;: the big screen is the one your mouse is on"/>
+                <StackPanel x:Name="ScreenBox" DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center"/>
+                <TextBlock DockPanel.Dock="Right" Text="show:" Foreground="{StaticResource Dim}" VerticalAlignment="Center" Margin="0,0,4,0"
+                           ToolTip="tick a screen to show it, untick it to hide it (viewers then do not see it, and it is not even captured)"/>
+            </DockPanel>
+
+            <!-- one line: what the chosen view does (and the rate on the right) -->
+            <DockPanel Grid.Row="2" Margin="2,7,0,7">
+                <TextBlock x:Name="RateText" DockPanel.Dock="Right" Text="" Foreground="{StaticResource Faint}" VerticalAlignment="Center"/>
+                <StackPanel>
+                    <TextBlock x:Name="ViewHint" Text="" Foreground="{StaticResource Dim}" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock x:Name="Win10Line" Text="Windows 10 draws a yellow frame round each shared screen: Caster cannot turn it off there" Foreground="{StaticResource Amber}" TextTrimming="CharacterEllipsis" Visibility="Collapsed"/>
+                </StackPanel>
+            </DockPanel>
+
+            <!-- the preview: exactly what viewers see (Windows draws the stream window here) -->
+            <Border x:Name="PreviewFrame" Grid.Row="3" BorderBrush="{StaticResource Line}" BorderThickness="1">
+                <Grid x:Name="Preview" Background="#000000" ClipToBounds="True" SizeChanged="OnPreviewSize"
+                      MouseLeftButtonDown="OnPreviewDown" MouseMove="OnPreviewMove" MouseLeftButtonUp="OnPreviewUp" MouseRightButtonUp="OnPreviewRight"
+                      MouseEnter="OnPreviewEnter" MouseLeave="OnPreviewLeave">
+                    <Canvas x:Name="DemoBoard" IsHitTestVisible="False"/>
+                    <TextBlock x:Name="NoScreen" Text="no screen found" Foreground="{StaticResource Dim}" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed" IsHitTestVisible="False"/>
+                </Grid>
+            </Border>
+
+            <!-- the quiet bottom line -->
+            <DockPanel x:Name="Footer" Grid.Row="4" Margin="0,8,0,0">
+                <CheckBox x:Name="KeysBox" DockPanel.Dock="Right" Style="{StaticResource Check}" Content="the keys work in every program (hover to see them)" Click="OnKeys" Margin="18,0,0,0" VerticalAlignment="Center"
+                          ToolTip="ctrl+alt+F1, F2, F3…  one screen    ctrl+alt+F10  all    ctrl+alt+End  follow    ctrl+alt+F11  one big    ctrl+alt+F12  hide the screen your mouse is on    ctrl+alt+Home  this window"/>
+                <Button x:Name="SizeBtn" DockPanel.Dock="Right" Style="{StaticResource Link}" Click="OnSize" Margin="18,0,0,0" VerticalAlignment="Center" ToolTip="the size of the picture viewers get: click to choose">
+                    <TextBlock x:Name="SizeText" Text="quality: 1920 × 1080 ▾"/>
+                </Button>
+                <TextBlock x:Name="LastLine" Text="" Foreground="{StaticResource Dim}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+            </DockPanel>
+        </Grid>
+    </Border>
+</Window>

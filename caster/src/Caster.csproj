@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AssemblyName>Caster</AssemblyName>
+    <RootNamespace>Caster</RootNamespace>
+    <Version>0.1.0</Version>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon Condition="Exists('caster.ico')">caster.ico</ApplicationIcon>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <NoWarn>CA1416;IL3000</NoWarn>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
+    <OutputPath>..\app\</OutputPath>
+    <TieredPGO>true</TieredPGO>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- the icon near the clock is drawn from this (the hub may leave it out: then the exe's own icon is used) -->
+    <EmbeddedResource Include="caster.ico" LogicalName="caster.ico" Condition="Exists('caster.ico')" />
+  </ItemGroup>
+  <!-- the family's words in more than one language: one file for every tool (docs\FRENCH.md) -->
+  <ItemGroup>
+    <Compile Include="..\..\shared\Lang.cs" Link="Lang.cs" />
+  </ItemGroup>
+</Project>

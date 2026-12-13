@@ -1,0 +1,460 @@
+<Window x:Class="Cutter.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:w="clr-namespace:Words"
+        Title="cutter" Width="1100" Height="860" MinWidth="900" MinHeight="600"
+        Background="#070B0D" Foreground="#CDEFFA"
+        FontFamily="Cascadia Mono, Cascadia Code, Consolas, Courier New" FontSize="13"
+        AllowDrop="True" Drop="OnFilesDrop" DragOver="OnFilesDragOver" Closing="OnWindowClosing" PreviewKeyDown="OnKey"
+        UseLayoutRounding="True" SnapsToDevicePixels="True">
+    <Window.TaskbarItemInfo>
+        <TaskbarItemInfo x:Name="Taskbar"/>
+    </Window.TaskbarItemInfo>
+    <Window.Resources>
+        <SolidColorBrush x:Key="Bg" Color="#070B0D"/>
+        <SolidColorBrush x:Key="Panel" Color="#0B1216"/>
+        <SolidColorBrush x:Key="Line" Color="#1D3640"/>
+        <SolidColorBrush x:Key="LineHi" Color="#2F6478"/>
+        <SolidColorBrush x:Key="Text" Color="#CDEFFA"/>
+        <SolidColorBrush x:Key="Bright" Color="#ECFAFF"/>
+        <SolidColorBrush x:Key="Dim" Color="#6A98A8"/>
+        <SolidColorBrush x:Key="Faint" Color="#3B5560"/>
+        <SolidColorBrush x:Key="Accent" Color="#4DD8FF"/>
+        <SolidColorBrush x:Key="Amber" Color="#FFC857"/>
+        <SolidColorBrush x:Key="Red" Color="#FF6B5E"/>
+
+        <!-- block bars: 6 px blocks with a 2 px gap -->
+        <DrawingBrush x:Key="SegOn" TileMode="Tile" Viewport="0,0,8,32" ViewportUnits="Absolute" Viewbox="0,0,8,32" ViewboxUnits="Absolute" Stretch="None">
+            <DrawingBrush.Drawing>
+                <GeometryDrawing Brush="#4DD8FF">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="0,0,6,32"/>
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingBrush.Drawing>
+        </DrawingBrush>
+        <DrawingBrush x:Key="SegOff" TileMode="Tile" Viewport="0,0,8,32" ViewportUnits="Absolute" Viewbox="0,0,8,32" ViewboxUnits="Absolute" Stretch="None">
+            <DrawingBrush.Drawing>
+                <GeometryDrawing Brush="#12252D">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="0,0,6,32"/>
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingBrush.Drawing>
+        </DrawingBrush>
+        <DrawingBrush x:Key="SegAmber" TileMode="Tile" Viewport="0,0,8,32" ViewportUnits="Absolute" Viewbox="0,0,8,32" ViewboxUnits="Absolute" Stretch="None">
+            <DrawingBrush.Drawing>
+                <GeometryDrawing Brush="#FFC857">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="0,0,6,32"/>
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingBrush.Drawing>
+        </DrawingBrush>
+        <DrawingBrush x:Key="SegRed" TileMode="Tile" Viewport="0,0,8,32" ViewportUnits="Absolute" Viewbox="0,0,8,32" ViewboxUnits="Absolute" Stretch="None">
+            <DrawingBrush.Drawing>
+                <GeometryDrawing Brush="#FF6B5E">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="0,0,6,32"/>
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingBrush.Drawing>
+        </DrawingBrush>
+
+        <Style x:Key="Seg" TargetType="ProgressBar">
+            <Setter Property="Height" Value="12"/>
+            <Setter Property="Foreground" Value="{StaticResource SegOn}"/>
+            <Setter Property="Background" Value="{StaticResource SegOff}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ProgressBar">
+                        <Grid>
+                            <Border x:Name="PART_Track" Background="{TemplateBinding Background}"/>
+                            <Border x:Name="PART_Indicator" Background="{TemplateBinding Foreground}" HorizontalAlignment="Left"/>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="Legend" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource Accent}"/>
+            <Setter Property="Background" Value="{StaticResource Bg}"/>
+            <Setter Property="HorizontalAlignment" Value="Left"/>
+            <Setter Property="VerticalAlignment" Value="Top"/>
+            <Setter Property="Margin" Value="12,0,0,0"/>
+            <Setter Property="Padding" Value="5,0"/>
+        </Style>
+
+        <Style x:Key="Btn" TargetType="Button">
+            <Setter Property="Foreground" Value="{StaticResource Text}"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderBrush" Value="{StaticResource Line}"/>
+            <Setter Property="Padding" Value="10,3"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="IsTabStop" Value="False"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="B" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="False"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="B" Property="BorderBrush" Value="{StaticResource Accent}"/>
+                                <Setter TargetName="B" Property="Background" Value="#0F2630"/>
+                                <Setter Property="Foreground" Value="{StaticResource Bright}"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="B" Property="Background" Value="#173644"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.35"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="BtnGo" TargetType="Button" BasedOn="{StaticResource Btn}">
+            <Setter Property="Foreground" Value="{StaticResource Accent}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource Accent}"/>
+            <Setter Property="Background" Value="#0C1E26"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Padding" Value="22,6"/>
+        </Style>
+
+        <Style x:Key="Link" TargetType="Button">
+            <Setter Property="Foreground" Value="{StaticResource Text}"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="IsTabStop" Value="False"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="Transparent">
+                            <ContentPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Foreground" Value="{StaticResource Accent}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="Pill" TargetType="ToggleButton">
+            <Setter Property="Foreground" Value="{StaticResource Dim}"/>
+            <Setter Property="Padding" Value="9,2"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="IsTabStop" Value="False"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <Border x:Name="B" Background="Transparent" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="False"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Foreground" Value="{StaticResource Bright}"/>
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="B" Property="Background" Value="{StaticResource Accent}"/>
+                                <Setter Property="Foreground" Value="#04141A"/>
+                                <Setter Property="FontWeight" Value="Bold"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.5"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- a text checkbox: [x] or [ ] -->
+        <Style x:Key="Check" TargetType="CheckBox">
+            <Setter Property="Foreground" Value="{StaticResource Text}"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="IsTabStop" Value="False"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="CheckBox">
+                        <StackPanel Orientation="Horizontal" Background="Transparent">
+                            <TextBlock x:Name="Mark" Text="[ ]" Foreground="{StaticResource Dim}" VerticalAlignment="Center"/>
+                            <ContentPresenter Margin="6,0,0,0" VerticalAlignment="Center" RecognizesAccessKey="False"/>
+                        </StackPanel>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Mark" Property="Text" Value="{w:T '[x]'}"/>
+                                <Setter TargetName="Mark" Property="Foreground" Value="{StaticResource Accent}"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Foreground" Value="{StaticResource Bright}"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.5"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- text field; Tag = the hint shown while it is empty -->
+        <Style x:Key="Field" TargetType="TextBox">
+            <Setter Property="Foreground" Value="{StaticResource Bright}"/>
+            <Setter Property="Background" Value="#040708"/>
+            <Setter Property="BorderBrush" Value="{StaticResource Line}"/>
+            <Setter Property="CaretBrush" Value="{StaticResource Accent}"/>
+            <Setter Property="SelectionBrush" Value="{StaticResource Accent}"/>
+            <Setter Property="Padding" Value="5,2"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border x:Name="B" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
+                            <Grid>
+                                <TextBlock x:Name="Hint" Text="{TemplateBinding Tag}" Foreground="{StaticResource Faint}" Margin="8,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False" Visibility="Collapsed"/>
+                                <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}" VerticalAlignment="Center"/>
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="Text" Value="">
+                                <Setter TargetName="Hint" Property="Visibility" Value="Visible"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="B" Property="BorderBrush" Value="{StaticResource LineHi}"/>
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="B" Property="BorderBrush" Value="{StaticResource Accent}"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.6"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style TargetType="ScrollBar">
+            <Setter Property="Width" Value="10"/>
+            <Setter Property="MinWidth" Value="10"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ScrollBar">
+                        <Grid Background="Transparent">
+                            <Track x:Name="PART_Track" IsDirectionReversed="True">
+                                <Track.Thumb>
+                                    <Thumb>
+                                        <Thumb.Template>
+                                            <ControlTemplate TargetType="Thumb">
+                                                <Border Background="#1F4857" Margin="3,1"/>
+                                            </ControlTemplate>
+                                        </Thumb.Template>
+                                    </Thumb>
+                                </Track.Thumb>
+                            </Track>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style TargetType="ToolTip">
+            <Setter Property="Background" Value="#0B1216"/>
+            <Setter Property="Foreground" Value="{StaticResource Text}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource LineHi}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="8,4"/>
+            <Setter Property="FontFamily" Value="Cascadia Mono, Cascadia Code, Consolas, Courier New"/>
+        </Style>
+
+        <Style x:Key="LogItem" TargetType="ListBoxItem">
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <ContentPresenter/>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <SolidColorBrush x:Key="Go" Color="#37F58B"/>
+        <DrawingBrush x:Key="SegGo" TileMode="Tile" Viewport="0,0,8,32" ViewportUnits="Absolute" Viewbox="0,0,8,32" ViewboxUnits="Absolute" Stretch="None">
+            <DrawingBrush.Drawing>
+                <GeometryDrawing Brush="#37F58B">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="0,0,6,32"/>
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingBrush.Drawing>
+        </DrawingBrush>
+
+        <!-- a format to pick: a small framed button that stays lit when it is the choice -->
+        <Style x:Key="Chip" TargetType="ToggleButton">
+            <Setter Property="Foreground" Value="{StaticResource Text}"/>
+            <Setter Property="Padding" Value="9,2"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="IsTabStop" Value="False"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <Border x:Name="B" Background="#081014" BorderBrush="{StaticResource Line}" BorderThickness="1" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="False"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="B" Property="BorderBrush" Value="{StaticResource Accent}"/>
+                                <Setter Property="Foreground" Value="{StaticResource Bright}"/>
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="B" Property="Background" Value="{StaticResource Accent}"/>
+                                <Setter TargetName="B" Property="BorderBrush" Value="{StaticResource Accent}"/>
+                                <Setter Property="Foreground" Value="#04141A"/>
+                                <Setter Property="FontWeight" Value="Bold"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.45"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Border x:Name="Root" Background="{StaticResource Bg}" Padding="16,10,16,12">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*" MinHeight="200"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- header -->
+            <DockPanel Grid.Row="0" Margin="2,0,0,2">
+                <TextBlock x:Name="StateTag" DockPanel.Dock="Right" Text="[ idle ]" Foreground="{StaticResource Dim}" VerticalAlignment="Center" FontWeight="Bold" Width="112" TextAlignment="Right"/>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,16,0">
+                    <Button x:Name="KeysBtn" Style="{StaticResource Link}" Content="keys" Click="OnKeys" Margin="0,0,14,0" VerticalAlignment="Center" ToolTip="the keys and mouse moves that save time"/>
+                    <Button x:Name="OpenBtn" Style="{StaticResource Btn}" Content="open" Click="OnOpen" ToolTip="open a video, a sound or a picture to edit (ctrl+o). what is on screen now is replaced"/>
+                    <Button x:Name="AddBtn" Style="{StaticResource Btn}" Content="+ add" Click="OnAdd" Margin="6,0,0,0" Visibility="Hidden" ToolTip="add to the video: another clip, a picture or words on top, a sound under"/>
+                </StackPanel>
+                <TextBlock VerticalAlignment="Bottom"><Run Text="/ cutter" Foreground="{StaticResource Accent}" FontSize="22" FontWeight="Bold"/><Run Text="_" Foreground="{StaticResource Accent}" FontSize="22"/><Run Text="   cut, join and fix: video, sound, pictures" Foreground="{StaticResource Dim}"/></TextBlock>
+            </DockPanel>
+
+            <!-- the picture -->
+            <Grid Grid.Row="1" Margin="0,6,0,0">
+                <Border BorderBrush="{StaticResource Line}" BorderThickness="1" Margin="0,9,0,0" Background="{StaticResource Panel}">
+                    <Grid x:Name="Stage" Margin="10,14,10,10" SizeChanged="OnStageSized" ClipToBounds="True">
+                        <StackPanel x:Name="EmptyHint" VerticalAlignment="Center" HorizontalAlignment="Center" IsHitTestVisible="False">
+                            <TextBlock Text="[ drop a video, a sound or a picture here ]" Foreground="{StaticResource Dim}" FontSize="15" HorizontalAlignment="Center"/>
+                            <TextBlock Text="cut it, reframe it, turn it  ·  drop more to join them  ·  or press open  ·  ctrl+v pastes a picture" Foreground="{StaticResource Dim}" HorizontalAlignment="Center" Margin="0,8,0,0"/>
+                        </StackPanel>
+                        <Viewbox x:Name="ViewScale" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <Border x:Name="Viewport" Background="Black" ClipToBounds="True" Width="1280" Height="720" Visibility="Collapsed">
+                            <Grid>
+                                <Canvas x:Name="View">
+                                    <MediaElement x:Name="Player" LoadedBehavior="Manual" UnloadedBehavior="Manual" ScrubbingEnabled="True" Stretch="Fill" MediaFailed="OnMediaFailed" MediaOpened="OnMediaOpened"/>
+                                    <Image x:Name="Still" Stretch="Fill" Visibility="Collapsed"/>
+                                    <MediaElement x:Name="Music" LoadedBehavior="Manual" UnloadedBehavior="Manual" Width="0" Height="0"/>
+                                </Canvas>
+                                <Canvas x:Name="OverView" IsHitTestVisible="False"/>
+                                <Image x:Name="Exact" Stretch="Fill" Visibility="Collapsed"/>
+                                <TextBlock x:Name="SoundSign" Text="" Foreground="{StaticResource Accent}" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed"/>
+                                <Canvas x:Name="CropLayer" Background="Transparent" Visibility="Collapsed" MouseLeftButtonDown="OnCropDown" MouseMove="OnCropMove" MouseLeftButtonUp="OnCropUp"/>
+                                <Canvas x:Name="OverLayer" Background="Transparent" Visibility="Collapsed" MouseLeftButtonDown="OnOverBoxDown" MouseMove="OnOverBoxMove" MouseLeftButtonUp="OnOverBoxUp"/>
+                            </Grid>
+                        </Border>
+                        </Viewbox>
+                        <TextBlock x:Name="StageNote" Text="" Foreground="{StaticResource Dim}" HorizontalAlignment="Center" VerticalAlignment="Bottom" Background="#CC0B1216" Padding="8,2" Visibility="Collapsed"/>
+                    </Grid>
+                </Border>
+                <TextBlock x:Name="StageLegend" Text="preview" Style="{StaticResource Legend}"/>
+            </Grid>
+
+            <!-- the timeline (films and sounds) -->
+            <Grid x:Name="TimelinePanel" Grid.Row="2" Margin="0,6,0,0" Visibility="Collapsed">
+                <Border BorderBrush="{StaticResource Line}" BorderThickness="1" Margin="0,9,0,0" Background="{StaticResource Panel}" Padding="10,14,10,8">
+                    <StackPanel>
+                        <DockPanel>
+                            <Button x:Name="PlayBtn" Style="{StaticResource Btn}" Content="play" MinWidth="64" Click="OnPlay" ToolTip="play / pause (space, or a click on the picture)"/>
+                            <Button x:Name="SplitBtn" Style="{StaticResource Btn}" Content="split" Margin="6,0,0,0" Click="OnSplit" ToolTip="cut the clip in two at the marker (s). to cut something out: split before and after it, click the piece, remove"/>
+                            <Button x:Name="DeleteBtn" Style="{StaticResource Btn}" Content="remove" Margin="6,0,0,0" Click="OnDelete" ToolTip="take what is selected off the timeline (delete). the file itself is not touched"/>
+                            <TextBlock x:Name="TimeText" Text="0:00.0 / 0:00.0" Foreground="{StaticResource Bright}" VerticalAlignment="Center" Margin="14,0,0,0"/>
+                            <TextBlock x:Name="BarHint" Text="" Foreground="{StaticResource Dim}" VerticalAlignment="Center" Margin="18,0,0,0" TextTrimming="CharacterEllipsis"/>
+                        </DockPanel>
+                        <Grid x:Name="TimelineArea" Margin="0,8,0,0" SizeChanged="OnTimelineSized" Background="Transparent" ClipToBounds="True" PreviewMouseWheel="OnTimelineWheel">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="16"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="62"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+                            <Canvas x:Name="Ruler" Height="16" Background="Transparent" ClipToBounds="True" MouseLeftButtonDown="OnRulerDown"/>
+                            <Canvas x:Name="OverLane" Grid.Row="1" Height="0" Margin="0,0,0,3" Background="#040708" ClipToBounds="True" Visibility="Collapsed" MouseLeftButtonDown="OnOverDown" MouseMove="OnOverMove" MouseLeftButtonUp="OnOverUp"/>
+                            <Canvas x:Name="Track" Grid.Row="2" Height="62" Background="#040708" ClipToBounds="True" MouseLeftButtonDown="OnTrackDown" MouseMove="OnTrackMove" MouseLeftButtonUp="OnTrackUp" MouseRightButtonUp="OnTrackMenu"/>
+                            <Canvas x:Name="SoundLane" Grid.Row="3" Height="24" Margin="0,3,0,0" Background="#040708" ClipToBounds="True" Visibility="Collapsed" MouseLeftButtonDown="OnLaneDown" MouseMove="OnLaneMove" MouseLeftButtonUp="OnLaneUp" MouseRightButtonUp="OnLaneMenu"/>
+                            <Canvas x:Name="HeadLayer" Grid.RowSpan="4" IsHitTestVisible="False"/>
+                            <Canvas x:Name="ZoomBar" Grid.Row="4" Height="8" Margin="0,3,0,0" Background="#040708" Visibility="Collapsed" Cursor="Hand" MouseLeftButtonDown="OnZoomBarDown" MouseMove="OnZoomBarMove" MouseLeftButtonUp="OnZoomBarUp" LostMouseCapture="OnZoomBarLost"
+                                    ToolTip="the part of the timeline that is in view: drag it, or turn the wheel"/>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+                <TextBlock x:Name="TimelineLegend" Text="timeline" Style="{StaticResource Legend}"/>
+            </Grid>
+
+            <!-- the tools: only those that concern what is open and selected -->
+            <Grid x:Name="ToolsPanel" Grid.Row="3" Margin="0,6,0,0" Visibility="Collapsed">
+                <Border BorderBrush="{StaticResource Line}" BorderThickness="1" Margin="0,9,0,0" Background="{StaticResource Panel}" Padding="12,14,12,6">
+                    <StackPanel x:Name="ToolBar"/>
+                </Border>
+                <TextBlock Text="tools" Style="{StaticResource Legend}"/>
+            </Grid>
+
+            <!-- footer -->
+            <StackPanel Grid.Row="4" Margin="0,10,0,0">
+            <DockPanel>
+                <Button x:Name="SaveBtn" Style="{StaticResource BtnGo}" Content="[ SAVE ]" Click="OnSave" ToolTip="save (ctrl+s): the edit takes the place of the original. the old one goes to the Recycle Bin, or stays next to it as &quot;name (old)&quot; when the bin cannot take it"/>
+                <Button x:Name="SaveAsBtn" Style="{StaticResource Btn}" Content="[ SAVE AS ]" Padding="22,6" FontWeight="Bold" Foreground="{StaticResource Bright}" BorderBrush="{StaticResource Dim}" Margin="8,0,0,0" Click="OnSaveAs" ToolTip="save as a NEW file (ctrl+shift+s): the original stays as it is"/>
+                <Button x:Name="StopBtn" Style="{StaticResource Btn}" Content="[ STOP ]" Padding="16,6" Margin="8,0,0,0" Click="OnStop" Visibility="Collapsed" ToolTip="stop saving (esc twice): the unfinished file is removed"/>
+                <Button x:Name="UndoBtn" Style="{StaticResource Btn}" Content="undo" Padding="12,6" Margin="16,0,0,0" Click="OnUndo" ToolTip="undo (ctrl+z)"/>
+                <Button x:Name="RedoBtn" Style="{StaticResource Btn}" Content="redo" Padding="12,6" Margin="6,0,0,0" Click="OnRedo" ToolTip="redo (ctrl+y)"/>
+                <CheckBox x:Name="FastBox" Style="{StaticResource Check}" Content="fast cut" VerticalAlignment="Center" Margin="18,0,0,0" Checked="OnFast" Unchecked="OnFast" Visibility="Collapsed"
+                          ToolTip="instant, and no quality is lost. the video can then start a second or two before your cut. untick for an exact cut"/>
+                <Button x:Name="ShowBtn" DockPanel.Dock="Right" Style="{StaticResource Btn}" Content="show" Padding="12,6" Margin="12,0,0,0" Click="OnShow" Visibility="Collapsed" ToolTip="show the saved file in Explorer"/>
+                <ProgressBar x:Name="SaveBar" DockPanel.Dock="Right" Style="{StaticResource Seg}" Width="220" Height="10" Margin="12,0,0,0" Visibility="Collapsed" VerticalAlignment="Center"/>
+                <TextBlock x:Name="LastLine" Text="" Foreground="{StaticResource Dim}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="16,0,0,0"/>
+            </DockPanel>
+            <!-- what the two save buttons do, always in sight (a first-time user must not replace a file without knowing) -->
+            <TextBlock x:Name="SaveHint" Text="SAVE replaces the original: the old one goes to the Recycle Bin (or stays next to it as &quot;(old)&quot;)  ·  SAVE AS makes a new file" Foreground="{StaticResource Text}" Margin="2,7,0,0" TextTrimming="CharacterEllipsis"/>
+            </StackPanel>
+
+            <!-- more options for what is selected -->
+            <Popup x:Name="MorePop" StaysOpen="False" Placement="Top" AllowsTransparency="True">
+                <Border Background="#0B1216" BorderBrush="{StaticResource LineHi}" BorderThickness="1" Padding="12,9,18,8" MaxWidth="760">
+                    <StackPanel>
+                        <TextBlock x:Name="MoreTitle" Text="" Foreground="{StaticResource Dim}" Margin="0,0,0,4" TextTrimming="CharacterEllipsis"/>
+                        <ContentControl x:Name="MoreHost" Focusable="False"/>
+                    </StackPanel>
+                </Border>
+            </Popup>
+        </Grid>
+    </Border>
+</Window>

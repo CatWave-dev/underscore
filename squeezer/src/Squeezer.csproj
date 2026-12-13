@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AssemblyName>Squeezer</AssemblyName>
+    <RootNamespace>Squeezer</RootNamespace>
+    <Version>0.1.0</Version>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon Condition="Exists('squeezer.ico')">squeezer.ico</ApplicationIcon>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <NoWarn>CA1416;IL3000</NoWarn>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
+    <OutputPath>..\app\</OutputPath>
+    <TieredPGO>true</TieredPGO>
+  </PropertyGroup>
+
+  <!-- Morpher's engine (it makes pictures, gifs, video and sound smaller): its SOURCES, compiled in. Not its window. -->
+  <ItemGroup>
+    <Compile Include="..\..\morpher\src\Paths.cs;..\..\morpher\src\Native.cs;..\..\morpher\src\Ffmpeg.cs;..\..\morpher\src\Formats.cs;..\..\morpher\src\Probe.cs;..\..\morpher\src\Wic.cs;..\..\morpher\src\FrShared.cs;..\..\morpher\src\Recipe.cs;..\..\morpher\src\Writers.cs;..\..\morpher\src\Engine.cs" Link="Morpher\%(Filename)%(Extension)" />
+    <ProjectReference Include="..\..\morpher\engine\FfmpegPack\FfmpegPack.csproj" />
+  </ItemGroup>
+
+  <!-- 7-Zip's small engine, carried inside (0.6 MB) -->
+  <ItemGroup>
+    <EmbeddedResource Include="..\engine\pack\7zr.exe" LogicalName="7zr.exe" />
+  </ItemGroup>
+  <!-- the family's words in more than one language: one file for every tool (docs\FRENCH.md) -->
+  <ItemGroup>
+    <Compile Include="..\..\shared\Lang.cs" Link="Lang.cs" />
+  </ItemGroup>
+</Project>

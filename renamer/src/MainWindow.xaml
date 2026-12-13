@@ -1,0 +1,625 @@
+<Window x:Class="Renamer.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:w="clr-namespace:Words"
+        Title="renamer" Width="1060" Height="760" MinWidth="900" MinHeight="560"
+        Background="#0C080B" Foreground="#F3D7EA"
+        FontFamily="Cascadia Mono, Cascadia Code, Consolas, Courier New" FontSize="13"
+        AllowDrop="True" Drop="OnFilesDrop" DragOver="OnFilesDragOver" Closing="OnWindowClosing" PreviewKeyDown="OnKey" Activated="OnActivated"
+        UseLayoutRounding="True" SnapsToDevicePixels="True">
+    <Window.TaskbarItemInfo>
+        <TaskbarItemInfo x:Name="Taskbar"/>
+    </Window.TaskbarItemInfo>
+    <Window.Resources>
+        <SolidColorBrush x:Key="Bg" Color="#0C080B"/>
+        <SolidColorBrush x:Key="Panel" Color="#140D12"/>
+        <SolidColorBrush x:Key="Line" Color="#3A2233"/>
+        <SolidColorBrush x:Key="LineHi" Color="#7A3F68"/>
+        <SolidColorBrush x:Key="Text" Color="#F3D7EA"/>
+        <SolidColorBrush x:Key="Bright" Color="#FFEDF9"/>
+        <SolidColorBrush x:Key="Dim" Color="#A37F97"/>
+        <SolidColorBrush x:Key="Faint" Color="#5E4756"/>
+        <SolidColorBrush x:Key="Accent" Color="#FF7AD9"/>
+        <SolidColorBrush x:Key="Amber" Color="#FFC857"/>
+        <SolidColorBrush x:Key="Red" Color="#FF6B5E"/>
+
+        <!-- block bars: 6 px blocks with a 2 px gap -->
+        <DrawingBrush x:Key="SegOn" TileMode="Tile" Viewport="0,0,8,32" ViewportUnits="Absolute" Viewbox="0,0,8,32" ViewboxUnits="Absolute" Stretch="None">
+            <DrawingBrush.Drawing>
+                <GeometryDrawing Brush="#FF7AD9">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="0,0,6,32"/>
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingBrush.Drawing>
+        </DrawingBrush>
+        <DrawingBrush x:Key="SegOff" TileMode="Tile" Viewport="0,0,8,32" ViewportUnits="Absolute" Viewbox="0,0,8,32" ViewboxUnits="Absolute" Stretch="None">
+            <DrawingBrush.Drawing>
+                <GeometryDrawing Brush="#2A1524">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="0,0,6,32"/>
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingBrush.Drawing>
+        </DrawingBrush>
+        <DrawingBrush x:Key="SegAmber" TileMode="Tile" Viewport="0,0,8,32" ViewportUnits="Absolute" Viewbox="0,0,8,32" ViewboxUnits="Absolute" Stretch="None">
+            <DrawingBrush.Drawing>
+                <GeometryDrawing Brush="#FFC857">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="0,0,6,32"/>
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingBrush.Drawing>
+        </DrawingBrush>
+        <DrawingBrush x:Key="SegRed" TileMode="Tile" Viewport="0,0,8,32" ViewportUnits="Absolute" Viewbox="0,0,8,32" ViewboxUnits="Absolute" Stretch="None">
+            <DrawingBrush.Drawing>
+                <GeometryDrawing Brush="#FF6B5E">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="0,0,6,32"/>
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingBrush.Drawing>
+        </DrawingBrush>
+
+        <Style x:Key="Seg" TargetType="ProgressBar">
+            <Setter Property="Height" Value="12"/>
+            <Setter Property="Foreground" Value="{StaticResource SegOn}"/>
+            <Setter Property="Background" Value="{StaticResource SegOff}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ProgressBar">
+                        <Grid>
+                            <Border x:Name="PART_Track" Background="{TemplateBinding Background}"/>
+                            <Border x:Name="PART_Indicator" Background="{TemplateBinding Foreground}" HorizontalAlignment="Left"/>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="Legend" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource Accent}"/>
+            <Setter Property="Background" Value="{StaticResource Bg}"/>
+            <Setter Property="HorizontalAlignment" Value="Left"/>
+            <Setter Property="VerticalAlignment" Value="Top"/>
+            <Setter Property="Margin" Value="12,0,0,0"/>
+            <Setter Property="Padding" Value="5,0"/>
+        </Style>
+
+        <Style x:Key="Btn" TargetType="Button">
+            <Setter Property="Foreground" Value="{StaticResource Text}"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderBrush" Value="{StaticResource Line}"/>
+            <Setter Property="Padding" Value="10,3"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="IsTabStop" Value="False"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="B" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" RecognizesAccessKey="False"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="B" Property="BorderBrush" Value="{StaticResource Accent}"/>
+                                <Setter TargetName="B" Property="Background" Value="#24121F"/>
+                                <Setter Property="Foreground" Value="{StaticResource Bright}"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="B" Property="Background" Value="#33172B"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.35"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="BtnGo" TargetType="Button" BasedOn="{StaticResource Btn}">
+            <Setter Property="Foreground" Value="{StaticResource Accent}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource Accent}"/>
+            <Setter Property="Background" Value="#1E0F1A"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Padding" Value="22,6"/>
+        </Style>
+
+        <Style x:Key="Link" TargetType="Button">
+            <Setter Property="Foreground" Value="{StaticResource Text}"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="IsTabStop" Value="False"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="Transparent">
+                            <ContentPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Foreground" Value="{StaticResource Accent}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="Pill" TargetType="ToggleButton">
+            <Setter Property="Foreground" Value="{StaticResource Dim}"/>
+            <Setter Property="Padding" Value="9,2"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="IsTabStop" Value="False"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <Border x:Name="B" Background="Transparent" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="False"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Foreground" Value="{StaticResource Bright}"/>
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="B" Property="Background" Value="{StaticResource Accent}"/>
+                                <Setter Property="Foreground" Value="#1A0514"/>
+                                <Setter Property="FontWeight" Value="Bold"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.5"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- a text checkbox: [x] or [ ] -->
+        <Style x:Key="Check" TargetType="CheckBox">
+            <Setter Property="Foreground" Value="{StaticResource Text}"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="IsTabStop" Value="False"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="CheckBox">
+                        <StackPanel Orientation="Horizontal" Background="Transparent">
+                            <TextBlock x:Name="Mark" Text="[ ]" Foreground="{StaticResource Dim}" VerticalAlignment="Center"/>
+                            <ContentPresenter Margin="6,0,0,0" VerticalAlignment="Center" RecognizesAccessKey="False"/>
+                        </StackPanel>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Mark" Property="Text" Value="{w:T '[x]'}"/>
+                                <Setter TargetName="Mark" Property="Foreground" Value="{StaticResource Accent}"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Foreground" Value="{StaticResource Bright}"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.5"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- text field; Tag = the hint shown while it is empty -->
+        <Style x:Key="Field" TargetType="TextBox">
+            <Setter Property="Foreground" Value="{StaticResource Bright}"/>
+            <Setter Property="Background" Value="#080507"/>
+            <Setter Property="BorderBrush" Value="{StaticResource Line}"/>
+            <Setter Property="CaretBrush" Value="{StaticResource Accent}"/>
+            <Setter Property="SelectionBrush" Value="{StaticResource Accent}"/>
+            <Setter Property="Padding" Value="5,2"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border x:Name="B" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
+                            <Grid>
+                                <TextBlock x:Name="Hint" Text="{TemplateBinding Tag}" Foreground="{StaticResource Faint}" Margin="8,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False" Visibility="Collapsed"/>
+                                <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}" VerticalAlignment="Center"/>
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="Text" Value="">
+                                <Setter TargetName="Hint" Property="Visibility" Value="Visible"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="B" Property="BorderBrush" Value="{StaticResource LineHi}"/>
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="B" Property="BorderBrush" Value="{StaticResource Accent}"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.6"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style TargetType="ScrollBar">
+            <Setter Property="Width" Value="10"/>
+            <Setter Property="MinWidth" Value="10"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ScrollBar">
+                        <Grid Background="Transparent">
+                            <Track x:Name="PART_Track" IsDirectionReversed="True">
+                                <Track.Thumb>
+                                    <Thumb>
+                                        <Thumb.Template>
+                                            <ControlTemplate TargetType="Thumb">
+                                                <Border Background="#4A2A40" Margin="3,1"/>
+                                            </ControlTemplate>
+                                        </Thumb.Template>
+                                    </Thumb>
+                                </Track.Thumb>
+                            </Track>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style TargetType="ToolTip">
+            <Setter Property="Background" Value="#140D12"/>
+            <Setter Property="Foreground" Value="{StaticResource Text}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource LineHi}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="8,4"/>
+            <Setter Property="FontFamily" Value="Cascadia Mono, Cascadia Code, Consolas, Courier New"/>
+        </Style>
+
+        <Style x:Key="LogItem" TargetType="ListBoxItem">
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <ContentPresenter/>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <SolidColorBrush x:Key="Go" Color="#37F58B"/>
+        <DrawingBrush x:Key="SegGo" TileMode="Tile" Viewport="0,0,8,32" ViewportUnits="Absolute" Viewbox="0,0,8,32" ViewboxUnits="Absolute" Stretch="None">
+            <DrawingBrush.Drawing>
+                <GeometryDrawing Brush="#37F58B">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="0,0,6,32"/>
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingBrush.Drawing>
+        </DrawingBrush>
+
+        <!-- a format to pick: a small framed button that stays lit when it is the choice -->
+        <Style x:Key="Chip" TargetType="ToggleButton">
+            <Setter Property="Foreground" Value="{StaticResource Text}"/>
+            <Setter Property="Padding" Value="9,2"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="IsTabStop" Value="False"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <Border x:Name="B" Background="#100A0E" BorderBrush="{StaticResource Line}" BorderThickness="1" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="False"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="B" Property="BorderBrush" Value="{StaticResource Accent}"/>
+                                <Setter Property="Foreground" Value="{StaticResource Bright}"/>
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="B" Property="Background" Value="{StaticResource Accent}"/>
+                                <Setter TargetName="B" Property="BorderBrush" Value="{StaticResource Accent}"/>
+                                <Setter Property="Foreground" Value="#1A0514"/>
+                                <Setter Property="FontWeight" Value="Bold"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.45"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- the label in front of a line of choices -->
+        <Style x:Key="Lbl" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource Dim}"/>
+            <Setter Property="Width" Value="86"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+        <!-- the second label of a line: every line has the same grid, label | control | label | control -->
+        <Style x:Key="Lbl2" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource Dim}"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Width" Value="70"/>
+            <Setter Property="Margin" Value="18,0,0,0"/>
+        </Style>
+        <Style x:Key="Cell" TargetType="Grid">
+            <Setter Property="Width" Value="250"/>
+        </Style>
+        <Style x:Key="CellPanel" TargetType="StackPanel">
+            <Setter Property="Width" Value="250"/>
+            <Setter Property="Orientation" Value="Horizontal"/>
+        </Style>
+        <Style x:Key="Choice" TargetType="Button" BasedOn="{StaticResource Btn}">
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="HorizontalContentAlignment" Value="Left"/>
+        </Style>
+        <Style x:Key="Small" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource Dim}"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+
+        <!-- the right-click menu of a line: dark, the keys on the right -->
+        <Style x:Key="Menu" TargetType="ContextMenu">
+            <Setter Property="Foreground" Value="{StaticResource Text}"/>
+            <Setter Property="FontFamily" Value="Cascadia Mono, Cascadia Code, Consolas, Courier New"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ContextMenu">
+                        <Border Background="#140D12" BorderBrush="{StaticResource LineHi}" BorderThickness="1" Padding="3">
+                            <StackPanel IsItemsHost="True"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="MenuLine" TargetType="MenuItem">
+            <Setter Property="Foreground" Value="{StaticResource Text}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="MenuItem">
+                        <Border x:Name="B" Background="Transparent" Padding="10,4,10,4">
+                            <DockPanel>
+                                <TextBlock DockPanel.Dock="Right" Text="{TemplateBinding InputGestureText}" Foreground="{StaticResource Dim}" Margin="28,0,0,0"/>
+                                <ContentPresenter ContentSource="Header" RecognizesAccessKey="False"/>
+                            </DockPanel>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsHighlighted" Value="True">
+                                <Setter TargetName="B" Property="Background" Value="#2B1425"/>
+                                <Setter Property="Foreground" Value="{StaticResource Bright}"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.4"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="MenuGap" TargetType="Separator">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Separator">
+                        <Border Height="1" Background="{StaticResource Line}" Margin="6,3"/>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- a line of the list: no Windows highlight, our own mark when it is selected -->
+        <Style x:Key="RowItem" TargetType="ListBoxItem">
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Height" Value="32"/>
+            <EventSetter Event="MouseDoubleClick" Handler="OnRowDouble"/>
+            <EventSetter Event="MouseRightButtonUp" Handler="OnRowRight"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="B" Background="Transparent" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1">
+                            <Grid>
+                                <Border x:Name="M" Width="3" HorizontalAlignment="Left" Background="Transparent"/>
+                                <ContentPresenter/>
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="B" Property="Background" Value="#1A1017"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="B" Property="Background" Value="#2B1425"/>
+                                <Setter TargetName="M" Property="Background" Value="{StaticResource Accent}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Border x:Name="Root" Background="{StaticResource Bg}" Padding="16,10,16,12">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*" MinHeight="150"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- header -->
+            <DockPanel Grid.Row="0" Margin="2,0,0,2">
+                <TextBlock x:Name="StateTag" DockPanel.Dock="Right" Text="[ idle ]" Foreground="{StaticResource Dim}" VerticalAlignment="Center" FontWeight="Bold" Width="200" TextAlignment="Right"/>
+                <StackPanel x:Name="HeadBtns" DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,16,0">
+                    <Button Style="{StaticResource Btn}" Content="+ files" Click="OnAddFiles" ToolTip="pick the files to rename (ctrl+o)"/>
+                    <Button Style="{StaticResource Btn}" Content="+ folder" Click="OnAddFolder" Margin="6,0,0,0" ToolTip="pick folders: each becomes a line, and its line can be swapped for the files inside it (ctrl+shift+o)"/>
+                    <Button Style="{StaticResource Btn}" Content="paste" Click="OnPaste" Margin="6,0,0,0" ToolTip="add what you copied in Explorer, or copied paths (ctrl+v)"/>
+                    <Button Style="{StaticResource Btn}" Content="clear" Click="OnClear" Margin="6,0,0,0" ToolTip="take the finished lines off the list, or everything if none is finished. no file is touched"/>
+                </StackPanel>
+                <TextBlock VerticalAlignment="Center"><Run Text="# renamer" Foreground="{StaticResource Accent}" FontSize="22" FontWeight="Bold"/><Run Text="_" Foreground="{StaticResource Accent}" FontSize="22"/><Run Text="   rename many files at once" Foreground="{StaticResource Dim}"/></TextBlock>
+            </DockPanel>
+
+            <!-- how the new names are made -->
+            <Grid Grid.Row="1" Margin="0,6,0,0">
+                <Border BorderBrush="{StaticResource Line}" BorderThickness="1" Margin="0,9,0,0" Background="{StaticResource Panel}" Padding="14,17,12,12">
+                    <StackPanel x:Name="Options">
+                        <!-- the one line: the new name as it is typed, with pieces in it -->
+                        <TextBox x:Name="PatternBox" PreviewTextInput="OnBoxKeyed" PreviewKeyDown="OnBoxKeyed" PreviewMouseLeftButtonDown="OnBoxKeyed" Style="{StaticResource Field}" FontSize="17" Padding="8,5" Height="40" TextChanged="OnText"
+                                 Tag="{w:T 'type the new name here      (empty = every name stays as it is)'}"/>
+                        <DockPanel LastChildFill="False" Margin="0,9,0,0">
+                            <Button x:Name="ResetBtn" DockPanel.Dock="Right" Style="{StaticResource Link}" Click="OnReset" Margin="22,0,0,0" VerticalAlignment="Center" ToolTip="everything back to 'the names stay as they are'">
+                                <TextBlock Text="start over" Foreground="{StaticResource Dim}"/>
+                            </Button>
+                            <Button x:Name="MoreBtn" DockPanel.Dock="Right" Style="{StaticResource Link}" Click="OnMore" VerticalAlignment="Center" ToolTip="replace characters, take characters off, upper and lower case, spaces, the ending">
+                                <TextBlock x:Name="MoreText" Text="more ▾" Foreground="{StaticResource Dim}"/>
+                            </Button>
+                            <TextBlock Text="add a piece" Foreground="{StaticResource Dim}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                            <Button x:Name="PieceName" Focusable="False" Style="{StaticResource Btn}" Content="&lt;name&gt;" Tag="&lt;name&gt;" Click="OnPiece" ToolTip="the old name: the name the file has now. type around it, for example  2026 &lt;name&gt; final"/>
+                            <Button x:Name="PieceNumber" Focusable="False" Style="{StaticResource Btn}" Content="&lt;number&gt;" Tag="&lt;number&gt;" Click="OnPiece" Margin="6,0,0,0" ToolTip="a number: 1, 2, 3 … a different one for each line, in the order of the list"/>
+                            <Button x:Name="PieceRandom" Focusable="False" Style="{StaticResource Btn}" Content="&lt;random&gt;" Tag="&lt;random&gt;" Click="OnPiece" Margin="6,0,0,0" ToolTip="random characters: a random name for each file, no two alike"/>
+                            <Button x:Name="PieceDate" Focusable="False" Style="{StaticResource Btn}" Content="&lt;date&gt;" Tag="&lt;date&gt;" Click="OnPiece" Margin="6,0,0,0" ToolTip="the date: the day the file was changed (or the day a photo was taken)"/>
+                        </DockPanel>
+                        <TextBlock x:Name="Example" Margin="0,10,0,0" TextTrimming="CharacterEllipsis" Foreground="{StaticResource Faint}"/>
+                        <TextBlock x:Name="FieldNote" Margin="0,10,0,0" TextTrimming="CharacterEllipsis" Foreground="{StaticResource Red}" Visibility="Collapsed"/>
+
+                        <!-- only what the typed name uses shows up -->
+                        <DockPanel x:Name="NumberRow" LastChildFill="False" Height="26" Margin="0,9,0,0" Visibility="Collapsed">
+                            <TextBlock Text="number" Style="{StaticResource Lbl}"/>
+                            <StackPanel Style="{StaticResource CellPanel}">
+                                <TextBlock Text="starts at" Style="{StaticResource Small}" Margin="0,0,8,0"/>
+                                <TextBox x:Name="StartBox" Style="{StaticResource Field}" Width="70" Text="1" MaxLength="7" TextChanged="OnText" PreviewTextInput="OnDigits"/>
+                            </StackPanel>
+                            <TextBlock x:Name="LblDigits" Text="digits" Style="{StaticResource Lbl2}"/>
+                            <Grid Style="{StaticResource Cell}"><Button x:Name="DigitsBtn" Style="{StaticResource Choice}" Tag="digits" Click="OnPick" ToolTip="1 or 01 or 001: 'as many as needed' gives every number the digits of the last one"/></Grid>
+                            <TextBlock x:Name="NumberNote" Text="" Foreground="{StaticResource Faint}" VerticalAlignment="Center" Margin="18,0,0,0"/>
+                        </DockPanel>
+                        <DockPanel x:Name="RandomRow" LastChildFill="False" Height="26" Margin="0,9,0,0" Visibility="Collapsed">
+                            <TextBlock Text="random" Style="{StaticResource Lbl}"/>
+                            <StackPanel Style="{StaticResource CellPanel}">
+                                <TextBox x:Name="RandomLen" Style="{StaticResource Field}" Width="46" Text="8" MaxLength="2" TextChanged="OnText" PreviewTextInput="OnDigits" ToolTip="{w:T 'how many characters a random name has (1 to 32)'}"/>
+                                <TextBlock Text="characters" Style="{StaticResource Small}" Margin="8,0,0,0"/>
+                            </StackPanel>
+                            <TextBlock x:Name="LblMadeOf" Text="made of" Style="{StaticResource Lbl2}"/>
+                            <Grid Style="{StaticResource Cell}"><Button x:Name="RandomKindBtn" Style="{StaticResource Choice}" Tag="randomkind" Click="OnPick"/></Grid>
+                            <Button Style="{StaticResource Btn}" Content="new ones" Click="OnReroll" Margin="12,0,0,0" ToolTip="roll other random names"/>
+                        </DockPanel>
+                        <DockPanel x:Name="DateRow" LastChildFill="False" Height="26" Margin="0,9,0,0" Visibility="Collapsed">
+                            <TextBlock Text="date" Style="{StaticResource Lbl}"/>
+                            <Grid Style="{StaticResource Cell}"><Button x:Name="DateOfBtn" Style="{StaticResource Choice}" Tag="dateof" Click="OnPick" ToolTip="which date of the file"/></Grid>
+                            <TextBlock x:Name="LblWritten" Text="written" Style="{StaticResource Lbl2}"/>
+                            <Grid Style="{StaticResource Cell}"><Button x:Name="DateFormBtn" Style="{StaticResource Choice}" Tag="dateform" Click="OnPick" ToolTip="how the date is written"/></Grid>
+                        </DockPanel>
+
+                        <StackPanel x:Name="MoreRows" Visibility="Collapsed">
+                            <DockPanel LastChildFill="False" Height="26" Margin="0,9,0,0">
+                                <TextBlock Text="replace" Style="{StaticResource Lbl}"/>
+                                <TextBox x:Name="FindBox" Style="{StaticResource Field}" Tag="{w:T 'these characters in the old name'}" Width="250" TextChanged="OnText"/>
+                                <TextBlock x:Name="LblWith" Text="with" Style="{StaticResource Lbl2}"/>
+                                <TextBox x:Name="WithBox" Style="{StaticResource Field}" Tag="{w:T 'these (empty = take them out)'}" Width="250" TextChanged="OnText"/>
+                                <CheckBox x:Name="CaseBox" Style="{StaticResource Check}" Content="A and a are different" Margin="18,0,0,0" Click="OnCheck" ToolTip="on: IMG and img are two different things. off: they are the same"/>
+                            </DockPanel>
+                            <DockPanel LastChildFill="False" Height="26" Margin="0,9,0,0">
+                                <TextBlock Text="take off" Style="{StaticResource Lbl}"/>
+                                <StackPanel Style="{StaticResource CellPanel}" ToolTip="characters taken off the front of the old name">
+                                    <TextBox x:Name="CutFrontBox" Style="{StaticResource Field}" Width="46" Text="0" MaxLength="3" TextChanged="OnText" PreviewTextInput="OnDigits"/>
+                                    <TextBlock Text="characters in front" Style="{StaticResource Small}" Margin="8,0,0,0"/>
+                                </StackPanel>
+                                <TextBlock x:Name="LblAtEnd" Text="and" Style="{StaticResource Lbl2}"/>
+                                <StackPanel Style="{StaticResource CellPanel}" ToolTip="characters taken off the end of the old name (its ending stays)">
+                                    <TextBox x:Name="CutBackBox" Style="{StaticResource Field}" Width="46" Text="0" MaxLength="3" TextChanged="OnText" PreviewTextInput="OnDigits"/>
+                                    <TextBlock Text="at the end" Style="{StaticResource Small}" Margin="8,0,0,0"/>
+                                </StackPanel>
+                            </DockPanel>
+                            <DockPanel LastChildFill="False" Height="26" Margin="0,9,0,0">
+                                <TextBlock Text="letters" Style="{StaticResource Lbl}"/>
+                                <Grid Style="{StaticResource Cell}"><Button x:Name="LettersBtn" Style="{StaticResource Choice}" Tag="letters" Click="OnPick"/></Grid>
+                                <TextBlock x:Name="LblSpaces" Text="spaces" Style="{StaticResource Lbl2}"/>
+                                <Grid Style="{StaticResource Cell}"><Button x:Name="SpacesBtn" Style="{StaticResource Choice}" Tag="spaces" Click="OnPick"/></Grid>
+                                <TextBlock x:Name="LblEnding" Text="ending" Style="{StaticResource Lbl2}"/>
+                                <Button x:Name="EndingBtn" Style="{StaticResource Btn}" Tag="ending" Click="OnPick" ToolTip=".JPG or .jpg: only its letters change, the file stays the kind it is"/>
+                            </DockPanel>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+                <TextBlock Style="{StaticResource Legend}" Text="the new name"/>
+            </Grid>
+
+            <!-- the list: the name each thing has, and the name it would get -->
+            <Grid Grid.Row="2" Margin="0,8,0,0">
+                <Border BorderBrush="{StaticResource Line}" BorderThickness="1" Margin="0,9,0,0" Background="{StaticResource Panel}">
+                    <Grid Margin="0,8,0,0" x:Name="ListArea" SizeChanged="OnListArea">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+                        <Border x:Name="Strip" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1" Padding="14,2,10,6">
+                            <DockPanel LastChildFill="False">
+                                <TextBlock Text="order" Foreground="{StaticResource Dim}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                <Button x:Name="SortBtn" Style="{StaticResource Btn}" Tag="sort" Click="OnPick" Padding="10,1" ToolTip="the order of the list is the order of the numbers"/>
+                                <Button x:Name="UpBtn" Style="{StaticResource Btn}" Content="up" Padding="10,1" Margin="12,0,0,0" Click="OnUp" ToolTip="move the selected lines up (alt+up)"/>
+                                <Button x:Name="DownBtn" Style="{StaticResource Btn}" Content="down" Padding="10,1" Margin="6,0,0,0" Click="OnDown" ToolTip="move the selected lines down (alt+down)"/>
+                                <TextBlock x:Name="CountText" DockPanel.Dock="Right" Text="" Foreground="{StaticResource Dim}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                            </DockPanel>
+                        </Border>
+                        <ListBox x:Name="List" Grid.Row="1" ItemsSource="{Binding Rows}" SelectionMode="Extended" Background="Transparent" BorderThickness="0" Padding="0" VerticalAlignment="Top"
+                                 ItemContainerStyle="{StaticResource RowItem}" ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Visible" SelectionChanged="OnSelection"
+                                 VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling" VirtualizingPanel.ScrollUnit="Item">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Margin="14,0,10,0" VerticalAlignment="Center">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="72"/>
+                                            <ColumnDefinition Width="5*"/>
+                                            <ColumnDefinition Width="38"/>
+                                            <ColumnDefinition Width="7*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="{Binding Tag}" Foreground="{Binding TagBrush}" FontWeight="Bold" VerticalAlignment="Center"/>
+                                        <TextBlock Grid.Column="1" Text="{Binding Old}" Foreground="{Binding OldBrush}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" ToolTip="{Binding Tip}"/>
+                                        <TextBlock Grid.Column="2" Text="-&gt;" Foreground="{StaticResource Faint}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        <TextBlock Grid.Column="3" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" ToolTip="{Binding NewTip}"><Run Text="{Binding New, Mode=OneWay}" Foreground="{Binding NewBrush}" FontWeight="{Binding NewWeight}"/><Run Text="{Binding Gap, Mode=OneWay}"/><Run Text="{Binding Note, Mode=OneWay}" Foreground="{Binding NoteBrush}"/></TextBlock>
+                                        <Button Grid.Column="4" Style="{StaticResource Btn}" Content="{w:T 'the files inside'}" Padding="8,0" Margin="8,0,0,0" Click="OnInside" Visibility="{Binding InsideVisibility}"
+                                                ToolTip="{w:T 'swap this line for the files that are right inside the folder'}"/>
+                                        <Button Grid.Column="5" Style="{StaticResource Btn}" Content="{w:T 'x'}" Padding="8,0" Margin="6,0,0,0" Click="OnRemove" ToolTip="{w:T 'take this line off the list (the file itself is not touched)'}"/>
+                                    </Grid>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                        <StackPanel x:Name="EmptyHint" Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False">
+                            <TextBlock Text="drop files or folders here" Foreground="{StaticResource Text}" FontSize="17" HorizontalAlignment="Center"/>
+                            <TextBlock Text="you see every new name before anything happens" Foreground="{StaticResource Dim}" HorizontalAlignment="Center" Margin="0,10,0,0"/>
+                            <TextBlock Text="nothing is ever replaced  ·  UNDO puts the old names back" Foreground="{StaticResource Faint}" HorizontalAlignment="Center" Margin="0,4,0,0"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+                <TextBlock x:Name="ListLegend" Style="{StaticResource Legend}" Text="files"/>
+            </Grid>
+
+            <!-- footer -->
+            <DockPanel Grid.Row="3" Margin="0,10,0,0">
+                <Button x:Name="GoBtn" Style="{StaticResource BtnGo}" Content="[ RENAME ]" Click="OnGo" ToolTip="give every line that changes its new name (ctrl+enter)"/>
+                <Button x:Name="UndoBtn" Style="{StaticResource Btn}" Content="[ UNDO ]" Padding="16,6" Margin="8,0,0,0" Click="OnUndo" ToolTip="put the old names of the last rename back (ctrl+z)"/>
+                <Button x:Name="AgainBtn" Style="{StaticResource Btn}" Content="use these again" Padding="12,6" Margin="8,0,0,0" Click="OnAgain" Visibility="Collapsed"
+                        ToolTip="the lines that are done become lines to rename again, under the names they have now"/>
+                <TextBlock x:Name="LastLine" MouseLeftButtonUp="OnLastLine" Text="" Foreground="{StaticResource Dim}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="16,0,0,0"/>
+            </DockPanel>
+
+            <!-- a short list of choices under a button -->
+            <Popup x:Name="PickPop" StaysOpen="False" Placement="Bottom" AllowsTransparency="True">
+                <Border Background="#140D12" BorderBrush="{StaticResource LineHi}" BorderThickness="1" Padding="5">
+                    <StackPanel x:Name="PickHost"/>
+                </Border>
+            </Popup>
+        </Grid>
+    </Border>
+</Window>

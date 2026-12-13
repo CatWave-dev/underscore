@@ -1,0 +1,660 @@
+<Window x:Class="Hauler.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:w="clr-namespace:Words"
+        Title="hauler" Width="1080" Height="980" MinWidth="900" MinHeight="600"
+        Background="#070B08" Foreground="#B9F5CB"
+        FontFamily="Cascadia Mono, Cascadia Code, Consolas, Courier New" FontSize="13"
+        AllowDrop="True" Drop="OnFilesDrop" DragOver="OnFilesDragOver" Closing="OnWindowClosing" PreviewKeyDown="OnKey"
+        UseLayoutRounding="True" SnapsToDevicePixels="True">
+    <Window.TaskbarItemInfo>
+        <TaskbarItemInfo x:Name="Taskbar"/>
+    </Window.TaskbarItemInfo>
+    <Window.Resources>
+        <!-- the time-left table: widths grow from the code when the language on screen needs more (FitWidths) -->
+        <GridLength x:Key="TableCol">530</GridLength>
+        <GridLength x:Key="PaceCol">124</GridLength>
+        <GridLength x:Key="TimeCol">86</GridLength>
+        <SolidColorBrush x:Key="Bg" Color="#070B08"/>
+        <SolidColorBrush x:Key="Panel" Color="#0A110C"/>
+        <SolidColorBrush x:Key="Line" Color="#1C3A28"/>
+        <SolidColorBrush x:Key="LineHi" Color="#2E6B47"/>
+        <SolidColorBrush x:Key="Text" Color="#B9F5CB"/>
+        <SolidColorBrush x:Key="Bright" Color="#E6FFEE"/>
+        <SolidColorBrush x:Key="Dim" Color="#5C8F6E"/>
+        <SolidColorBrush x:Key="Faint" Color="#35543F"/>
+        <SolidColorBrush x:Key="Accent" Color="#37F58B"/>
+        <SolidColorBrush x:Key="Amber" Color="#FFC857"/>
+        <SolidColorBrush x:Key="Red" Color="#FF6B5E"/>
+
+        <!-- block bars: 6 px blocks with a 2 px gap -->
+        <DrawingBrush x:Key="SegOn" TileMode="Tile" Viewport="0,0,8,32" ViewportUnits="Absolute" Viewbox="0,0,8,32" ViewboxUnits="Absolute" Stretch="None">
+            <DrawingBrush.Drawing>
+                <GeometryDrawing Brush="#37F58B">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="0,0,6,32"/>
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingBrush.Drawing>
+        </DrawingBrush>
+        <DrawingBrush x:Key="SegOff" TileMode="Tile" Viewport="0,0,8,32" ViewportUnits="Absolute" Viewbox="0,0,8,32" ViewboxUnits="Absolute" Stretch="None">
+            <DrawingBrush.Drawing>
+                <GeometryDrawing Brush="#12281B">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="0,0,6,32"/>
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingBrush.Drawing>
+        </DrawingBrush>
+        <DrawingBrush x:Key="SegAmber" TileMode="Tile" Viewport="0,0,8,32" ViewportUnits="Absolute" Viewbox="0,0,8,32" ViewboxUnits="Absolute" Stretch="None">
+            <DrawingBrush.Drawing>
+                <GeometryDrawing Brush="#FFC857">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="0,0,6,32"/>
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingBrush.Drawing>
+        </DrawingBrush>
+        <DrawingBrush x:Key="SegRed" TileMode="Tile" Viewport="0,0,8,32" ViewportUnits="Absolute" Viewbox="0,0,8,32" ViewboxUnits="Absolute" Stretch="None">
+            <DrawingBrush.Drawing>
+                <GeometryDrawing Brush="#FF6B5E">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="0,0,6,32"/>
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingBrush.Drawing>
+        </DrawingBrush>
+
+        <Style x:Key="Seg" TargetType="ProgressBar">
+            <Setter Property="Height" Value="12"/>
+            <Setter Property="Foreground" Value="{StaticResource SegOn}"/>
+            <Setter Property="Background" Value="{StaticResource SegOff}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ProgressBar">
+                        <Grid>
+                            <Border x:Name="PART_Track" Background="{TemplateBinding Background}"/>
+                            <Border x:Name="PART_Indicator" Background="{TemplateBinding Foreground}" HorizontalAlignment="Left"/>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="Legend" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource Accent}"/>
+            <Setter Property="Background" Value="{StaticResource Bg}"/>
+            <Setter Property="HorizontalAlignment" Value="Left"/>
+            <Setter Property="VerticalAlignment" Value="Top"/>
+            <Setter Property="Margin" Value="12,0,0,0"/>
+            <Setter Property="Padding" Value="5,0"/>
+        </Style>
+
+        <Style x:Key="Btn" TargetType="Button">
+            <Setter Property="Foreground" Value="{StaticResource Text}"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderBrush" Value="{StaticResource Line}"/>
+            <Setter Property="Padding" Value="10,3"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="IsTabStop" Value="False"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="B" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="False"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="B" Property="BorderBrush" Value="{StaticResource Accent}"/>
+                                <Setter TargetName="B" Property="Background" Value="#0F2418"/>
+                                <Setter Property="Foreground" Value="{StaticResource Bright}"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="B" Property="Background" Value="#17382A"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.35"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="BtnGo" TargetType="Button" BasedOn="{StaticResource Btn}">
+            <Setter Property="Foreground" Value="{StaticResource Accent}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource Accent}"/>
+            <Setter Property="Background" Value="#0C1F14"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Padding" Value="22,6"/>
+        </Style>
+
+        <Style x:Key="Link" TargetType="Button">
+            <Setter Property="Foreground" Value="{StaticResource Text}"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="IsTabStop" Value="False"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="Transparent">
+                            <ContentPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Foreground" Value="{StaticResource Accent}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="Pill" TargetType="ToggleButton">
+            <Setter Property="Foreground" Value="{StaticResource Dim}"/>
+            <Setter Property="Padding" Value="9,2"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="IsTabStop" Value="False"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <Border x:Name="B" Background="Transparent" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="False"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Foreground" Value="{StaticResource Bright}"/>
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="B" Property="Background" Value="{StaticResource Accent}"/>
+                                <Setter Property="Foreground" Value="#04140A"/>
+                                <Setter Property="FontWeight" Value="Bold"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.5"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- a text checkbox: [x] or [ ] -->
+        <Style x:Key="Check" TargetType="CheckBox">
+            <Setter Property="Foreground" Value="{StaticResource Text}"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="IsTabStop" Value="False"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="CheckBox">
+                        <StackPanel Orientation="Horizontal" Background="Transparent">
+                            <TextBlock x:Name="Mark" Text="[ ]" Foreground="{StaticResource Dim}" VerticalAlignment="Center"/>
+                            <ContentPresenter Margin="6,0,0,0" VerticalAlignment="Center" RecognizesAccessKey="False"/>
+                        </StackPanel>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Mark" Property="Text" Value="{w:T '[x]'}"/>
+                                <Setter TargetName="Mark" Property="Foreground" Value="{StaticResource Accent}"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Foreground" Value="{StaticResource Bright}"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.5"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- text field; Tag = the hint shown while it is empty -->
+        <Style x:Key="Field" TargetType="TextBox">
+            <Setter Property="Foreground" Value="{StaticResource Bright}"/>
+            <Setter Property="Background" Value="#040604"/>
+            <Setter Property="BorderBrush" Value="{StaticResource Line}"/>
+            <Setter Property="CaretBrush" Value="{StaticResource Accent}"/>
+            <Setter Property="SelectionBrush" Value="{StaticResource Accent}"/>
+            <Setter Property="Padding" Value="5,2"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border x:Name="B" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
+                            <Grid>
+                                <TextBlock x:Name="Hint" Text="{TemplateBinding Tag}" Foreground="{StaticResource Faint}" Margin="8,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False" Visibility="Collapsed"/>
+                                <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}" VerticalAlignment="Center"/>
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="Text" Value="">
+                                <Setter TargetName="Hint" Property="Visibility" Value="Visible"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="B" Property="BorderBrush" Value="{StaticResource LineHi}"/>
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="B" Property="BorderBrush" Value="{StaticResource Accent}"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.6"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style TargetType="ScrollBar">
+            <Setter Property="Width" Value="10"/>
+            <Setter Property="MinWidth" Value="10"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ScrollBar">
+                        <Grid Background="Transparent">
+                            <Track x:Name="PART_Track" IsDirectionReversed="True">
+                                <Track.Thumb>
+                                    <Thumb>
+                                        <Thumb.Template>
+                                            <ControlTemplate TargetType="Thumb">
+                                                <Border Background="#1F4A33" Margin="3,1"/>
+                                            </ControlTemplate>
+                                        </Thumb.Template>
+                                    </Thumb>
+                                </Track.Thumb>
+                            </Track>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <!-- nothing to scroll: the room stays, the thumb goes -->
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="PART_Track" Property="Visibility" Value="Hidden"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style TargetType="ToolTip">
+            <Setter Property="Background" Value="#0A110C"/>
+            <Setter Property="Foreground" Value="{StaticResource Text}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource LineHi}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="8,4"/>
+            <Setter Property="FontFamily" Value="Cascadia Mono, Cascadia Code, Consolas, Courier New"/>
+        </Style>
+
+        <!-- right-click menu on a line, the family's look -->
+        <Style TargetType="ContextMenu">
+            <Setter Property="FontFamily" Value="Cascadia Mono, Cascadia Code, Consolas, Courier New"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Foreground" Value="{StaticResource Text}"/>
+            <Setter Property="HasDropShadow" Value="False"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ContextMenu">
+                        <Border Background="#0A110C" BorderBrush="{StaticResource LineHi}" BorderThickness="1" Padding="4">
+                            <StackPanel IsItemsHost="True"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style TargetType="MenuItem">
+            <Setter Property="Foreground" Value="{StaticResource Text}"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="MenuItem">
+                        <Border x:Name="B" Background="Transparent" Padding="12,4,22,4">
+                            <ContentPresenter ContentSource="Header" RecognizesAccessKey="False"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsHighlighted" Value="True">
+                                <Setter TargetName="B" Property="Background" Value="#0F2418"/>
+                                <Setter Property="Foreground" Value="{StaticResource Bright}"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.35"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style TargetType="Separator">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Separator">
+                        <Border Height="1" Background="{StaticResource Line}" Margin="6,4"/>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="LogItem" TargetType="ListBoxItem">
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <ContentPresenter/>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Border x:Name="Root" Background="{StaticResource Bg}" Padding="16,10,16,12">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- header: the state tag has a fixed width, so the buttons never move -->
+            <DockPanel Grid.Row="0" Margin="2,0,0,2">
+                <TextBlock x:Name="StateTag" DockPanel.Dock="Right" Text="[ idle ]" Foreground="{StaticResource Dim}" VerticalAlignment="Center" FontWeight="Bold"
+                           Width="218" TextAlignment="Right"/>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,12,0">
+                    <Button Style="{StaticResource Btn}" Content="+ files" Click="OnAddFiles" ToolTip="pick files (ctrl+o)" IsEnabled="{Binding Idle}"/>
+                    <Button Style="{StaticResource Btn}" Content="+ folder" Click="OnAddFolder" Margin="6,0,0,0" ToolTip="pick one or more folders (ctrl+shift+o)" IsEnabled="{Binding Idle}"/>
+                    <Button Style="{StaticResource Btn}" Content="paste" Click="OnPaste" Margin="6,0,0,0" ToolTip="add what you copied in Explorer, or copied paths (ctrl+v)" IsEnabled="{Binding Idle}"/>
+                    <Button Style="{StaticResource Btn}" Content="clear" Click="OnClear" Margin="6,0,0,0" ToolTip="take the finished lines off the list, or every line if none is finished" IsEnabled="{Binding Idle}"/>
+                </StackPanel>
+                <TextBlock VerticalAlignment="Center"><Run Text="&gt; hauler" Foreground="{StaticResource Accent}" FontSize="22" FontWeight="Bold"/><Run Text="_" Foreground="{StaticResource Accent}" FontSize="22"/><Run Text="    copy and move, fast" Foreground="{StaticResource Dim}"/></TextBlock>
+            </DockPanel>
+
+            <!-- the body scrolls only when the screen is too small for it (a laptop); the footer always stays in view -->
+            <ScrollViewer x:Name="BodyScroll" Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False" CanContentScroll="False">
+            <Grid x:Name="Body">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="194"/>
+            </Grid.RowDefinitions>
+
+            <!-- the list -->
+            <Grid Grid.Row="0" Margin="0,6,0,0">
+                <Border BorderBrush="{StaticResource Line}" BorderThickness="1" Margin="0,9,0,0" Background="{StaticResource Panel}">
+                    <Grid Margin="0,8,0,0">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <Grid x:Name="QueueCell" Grid.Row="0">
+                            <!-- only the lines in view exist (thousands of lines stay quick); only whole lines are shown -->
+                            <ItemsControl x:Name="QueueList" ItemsSource="{Binding Rows}" Focusable="False" VerticalAlignment="Top"
+                                          VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Standard" VirtualizingPanel.ScrollUnit="Item"
+                                          ScrollViewer.CanContentScroll="True">
+                                <ItemsControl.Template>
+                                    <ControlTemplate TargetType="ItemsControl">
+                                        <ScrollViewer x:Name="QueueScroll" VerticalScrollBarVisibility="Visible" HorizontalScrollBarVisibility="Disabled" CanContentScroll="True"
+                                                      Focusable="True" FocusVisualStyle="{x:Null}" IsTabStop="False">
+                                            <ItemsPresenter/>
+                                        </ScrollViewer>
+                                    </ControlTemplate>
+                                </ItemsControl.Template>
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <VirtualizingStackPanel/>
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1" Padding="12,7,12,8" Background="{Binding RowBrush}" MouseLeftButtonDown="OnRowClick" MouseRightButtonUp="OnRowRight">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="32"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Text="{Binding Index}" Foreground="{Binding IndexBrush}" Margin="0,2,0,0"/>
+                                                <StackPanel Grid.Column="1">
+                                                    <DockPanel>
+                                                        <Button DockPanel.Dock="Right" Style="{StaticResource Btn}" Content="{w:T 'x'}" Padding="8,1" Margin="8,0,0,0" Click="OnRemove" ToolTip="{w:T 'remove this line'}"
+                                                                IsEnabled="{Binding DataContext.Idle, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                                                        <Border DockPanel.Dock="Right" BorderBrush="{StaticResource Line}" BorderThickness="1" Margin="12,0,0,0">
+                                                            <StackPanel Orientation="Horizontal" IsEnabled="{Binding DataContext.Idle, RelativeSource={RelativeSource AncestorType=Window}}">
+                                                                <RadioButton Style="{StaticResource Pill}" Content="{w:T 'copy'}" GroupName="{Binding Group}" IsChecked="{Binding IsCopy}" Click="OnRowMode" ToolTip="{w:T 'keep the original'}"/>
+                                                                <RadioButton Style="{StaticResource Pill}" Content="{w:T 'move'}" GroupName="{Binding Group}" IsChecked="{Binding IsMove}" Click="OnRowMode" ToolTip="{w:T 'remove the original once its copy is confirmed'}"/>
+                                                            </StackPanel>
+                                                        </Border>
+                                                        <TextBlock DockPanel.Dock="Right" Text="{Binding SizeText}" Foreground="{StaticResource Dim}" VerticalAlignment="Center" Margin="12,0,0,0"/>
+                                                        <TextBlock VerticalAlignment="Center" TextTrimming="CharacterEllipsis">
+                                                            <Run Text="{Binding Tag, Mode=OneWay}" Foreground="{StaticResource Accent}"/><Run Text=" "/><Run Text="{Binding Name, Mode=OneWay}" Foreground="{StaticResource Bright}" FontWeight="Bold" FontSize="14"/>
+                                                        </TextBlock>
+                                                    </DockPanel>
+                                                    <DockPanel Margin="0,3,0,0">
+                                                        <TextBlock Text="{w:T 'from '}" Foreground="{StaticResource Dim}"/>
+                                                        <Button Style="{StaticResource Link}" Click="OnOpenSource" ToolTip="{w:T 'show it in Explorer'}" HorizontalAlignment="Left">
+                                                            <TextBlock Text="{Binding Source}" TextTrimming="CharacterEllipsis"/>
+                                                        </Button>
+                                                    </DockPanel>
+                                                    <DockPanel Margin="0,4,0,0">
+                                                        <TextBlock Text="{w:T 'to   '}" Foreground="{StaticResource Dim}" VerticalAlignment="Center"/>
+                                                        <TextBlock DockPanel.Dock="Right" Text="{Binding FreeText}" Foreground="{Binding FreeBrush}" VerticalAlignment="Center" Margin="12,0,0,0"
+                                                                   Width="290" TextAlignment="Right" TextTrimming="CharacterEllipsis" ToolTip="{Binding FreeText}"/>
+                                                        <Button DockPanel.Dock="Right" Style="{StaticResource Btn}" Content="{w:T 'open'}" Padding="8,1" Margin="6,0,0,0" Click="OnOpenDest" ToolTip="{w:T 'open that folder in Explorer'}"/>
+                                                        <Button DockPanel.Dock="Right" Style="{StaticResource Btn}" Content="{w:T 'recent'}" Padding="8,1" Margin="6,0,0,0" Click="OnRecentRow" ToolTip="{w:T 'folders you sent things to before'}"
+                                                                IsEnabled="{Binding DataContext.Idle, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                                                        <Button DockPanel.Dock="Right" Style="{StaticResource Btn}" Content="{w:T 'browse'}" Padding="8,1" Margin="6,0,0,0" Click="OnPickDest" ToolTip="{w:T 'pick the folder it goes into'}"
+                                                                IsEnabled="{Binding DataContext.Idle, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                                                        <TextBox Style="{StaticResource Field}" Text="{Binding DestFolder, UpdateSourceTrigger=PropertyChanged}" Tag="{w:T 'where does it go? type a folder, browse, or drop one here'}"
+                                                                 AllowDrop="True" PreviewDragOver="OnDestDragOver" PreviewDrop="OnDestDrop"
+                                                                 IsEnabled="{Binding DataContext.Idle, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                                                    </DockPanel>
+                                                    <StackPanel Margin="0,7,0,0">
+                                                        <ProgressBar Style="{StaticResource Seg}" Height="8" Value="{Binding Percent, Mode=OneWay}" Foreground="{Binding BarBrush}"/>
+                                                        <TextBlock Text="{Binding StateText}" Foreground="{Binding StateBrush}" Margin="0,4,0,0" TextTrimming="CharacterEllipsis" ToolTip="{Binding StateText}"/>
+                                                    </StackPanel>
+                                                </StackPanel>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </Grid>
+                        <StackPanel x:Name="EmptyHint" VerticalAlignment="Center" HorizontalAlignment="Center" IsHitTestVisible="False">
+                            <TextBlock Text="[ drop files or folders anywhere in this window ]" Foreground="{StaticResource Dim}" FontSize="15" HorizontalAlignment="Center"/>
+                            <TextBlock Text="or use  + files / + folder,  paste with ctrl+v,  or type a path below" Foreground="{StaticResource Faint}" HorizontalAlignment="Center" Margin="0,8,0,0"/>
+                        </StackPanel>
+                        <Border x:Name="AddBar" Grid.Row="1" BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0" Padding="12,6,12,6">
+                            <DockPanel>
+                                <TextBlock Text="add&gt; " Foreground="{StaticResource Accent}" VerticalAlignment="Center" FontWeight="Bold"/>
+                                <TextBox x:Name="AddBox" Style="{StaticResource Field}" BorderThickness="0" Background="Transparent" KeyDown="OnAddKey"
+                                         Tag="{w:T 'type or paste a path, then enter'}" IsEnabled="{Binding Idle}"/>
+                            </DockPanel>
+                        </Border>
+                    </Grid>
+                </Border>
+                <TextBlock x:Name="QueueLegend" Text="list" Style="{StaticResource Legend}"/>
+            </Grid>
+
+            <!-- options -->
+            <Grid x:Name="OptionsPart" Grid.Row="1" Margin="0,6,0,0">
+                <Border BorderBrush="{StaticResource Line}" BorderThickness="1" Margin="0,9,0,0" Background="{StaticResource Panel}" Padding="12,14,12,10">
+                    <StackPanel IsEnabled="{Binding Idle}">
+                        <DockPanel>
+                            <TextBlock Text="everything:" Foreground="{StaticResource Dim}" VerticalAlignment="Center"/>
+                            <Border BorderBrush="{StaticResource Line}" BorderThickness="1" Margin="8,0,0,0">
+                                <StackPanel Orientation="Horizontal">
+                                    <RadioButton x:Name="AllCopy" Style="{StaticResource Pill}" Content="copy" GroupName="allmode" Click="OnAllMode" ToolTip="set every line to copy (and new lines too)"/>
+                                    <RadioButton x:Name="AllMove" Style="{StaticResource Pill}" Content="move" GroupName="allmode" Click="OnAllMode" ToolTip="set every line to move (and new lines too)"/>
+                                </StackPanel>
+                            </Border>
+                            <Button Style="{StaticResource Btn}" Content="send all to…" Margin="14,0,0,0" Click="OnSendAll" ToolTip="one folder for every line"/>
+                            <Button Style="{StaticResource Btn}" Content="recent" Margin="6,0,0,0" Click="OnRecentAll" ToolTip="pick a folder used before, for every line"/>
+                            <TextBlock Text="if it is already there:" Foreground="{StaticResource Dim}" VerticalAlignment="Center" Margin="22,0,0,0"/>
+                            <Border BorderBrush="{StaticResource Line}" BorderThickness="1" Margin="8,0,0,0" HorizontalAlignment="Left">
+                                <StackPanel Orientation="Horizontal">
+                                    <RadioButton x:Name="PolSkip" Style="{StaticResource Pill}" Content="skip" GroupName="pol" ToolTip="never overwrite anything"/>
+                                    <RadioButton x:Name="PolNewer" Style="{StaticResource Pill}" Content="newer wins" GroupName="pol" ToolTip="replace only when your file is more recent (the old one is lost for good). for this window only: every start is skip again"/>
+                                    <RadioButton x:Name="PolReplace" Style="{StaticResource Pill}" Content="replace" GroupName="pol" ToolTip="replace files that differ (the old ones are lost for good). differ = another size or date. a copy takes a file of the same size and date as already there; a move first compares what is inside. for this window only: every start is skip again"/>
+                                    <RadioButton x:Name="PolBoth" Style="{StaticResource Pill}" Content="keep both" GroupName="pol" ToolTip="add yours next to it as name (2). a copy takes a file of the same size and date as already there; a move first compares what is inside"/>
+                                </StackPanel>
+                            </Border>
+                        </DockPanel>
+                        <DockPanel Margin="0,9,0,0">
+                            <CheckBox x:Name="VerifyBox" Style="{StaticResource Check}" Content="check every copy" VerticalAlignment="Center" ToolTip="re-read both files after each copy and compare them: slower, certain"/>
+                            <CheckBox x:Name="GentleBox" Style="{StaticResource Check}" Content="easy on the PC" VerticalAlignment="Center" Margin="20,0,0,0" ToolTip="uses less of the PC: slower, other programs stay quick"/>
+                            <Button x:Name="ThreadsBtn" Style="{StaticResource Btn}" Content="files at once: auto" Margin="20,0,0,0" Click="OnThreads" ToolTip="how many files are copied at once (click to change)"/>
+                            <TextBlock Text="exclude:" Foreground="{StaticResource Dim}" VerticalAlignment="Center" Margin="22,0,8,0"/>
+                            <TextBox x:Name="ExcludeBox" Style="{StaticResource Field}" Tag="{w:T 'names to skip, like  *.tmp;Thumbs.db;node_modules'}"/>
+                        </DockPanel>
+                    </StackPanel>
+                </Border>
+                <TextBlock Text="options" Style="{StaticResource Legend}"/>
+            </Grid>
+
+            <!-- status: always the same height (nothing below it moves when a run starts); idle, it says what start will do -->
+            <Grid x:Name="StatusPart" Grid.Row="2" Margin="0,6,0,0">
+                <Border BorderBrush="{StaticResource Line}" BorderThickness="1" Margin="0,9,0,0" Background="{StaticResource Panel}" Padding="12,14,12,10">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="250"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <DockPanel>
+                                <TextBlock x:Name="PctText" DockPanel.Dock="Right" Text="0%" Foreground="{StaticResource Bright}" FontSize="20" FontWeight="Bold" Margin="12,0,0,0" VerticalAlignment="Center" Width="78" TextAlignment="Left"/>
+                                <ProgressBar x:Name="Bar" Style="{StaticResource Seg}" Height="20" VerticalAlignment="Center"/>
+                            </DockPanel>
+                            <TextBlock x:Name="TimeLine" Text="nothing running" Foreground="{StaticResource Bright}" FontSize="14" Margin="0,8,0,0" TextTrimming="CharacterEllipsis"
+                                       Background="Transparent" MouseLeftButtonUp="OnTimeLineClick"/>
+                            <StackPanel x:Name="RunLines">
+                                <TextBlock x:Name="Stat1" Text="" Margin="0,4,0,0" TextTrimming="CharacterEllipsis"/>
+                                <TextBlock x:Name="Stat2" Text="" Foreground="{StaticResource Dim}" Margin="0,3,0,0" TextTrimming="CharacterEllipsis"/>
+                                <TextBlock x:Name="Stat3" Text="" Foreground="{StaticResource Dim}" Margin="0,3,0,0" TextTrimming="CharacterEllipsis"/>
+                                <TextBlock x:Name="Now1" Text="" Foreground="{StaticResource Faint}" Margin="0,6,0,0" TextTrimming="CharacterEllipsis"/>
+                                <TextBlock x:Name="Now2" Text="" Foreground="{StaticResource Faint}" TextTrimming="CharacterEllipsis"/>
+                                <TextBlock x:Name="Now3" Text="" Foreground="{StaticResource Faint}" TextTrimming="CharacterEllipsis"/>
+                            </StackPanel>
+                        </StackPanel>
+                        <Grid x:Name="SpeedPanel" Grid.Column="1" Margin="14,0,0,0">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+                            <DockPanel>
+                                <TextBlock x:Name="GraphMax" DockPanel.Dock="Right" Text="" Foreground="{StaticResource Faint}"/>
+                                <TextBlock Text="speed" Foreground="{StaticResource Dim}"/>
+                            </DockPanel>
+                            <Border x:Name="GraphBox" Grid.Row="1" BorderBrush="{StaticResource Line}" BorderThickness="1" Margin="0,4,0,0" Background="#050805" MinHeight="96">
+                                <Grid>
+                                    <Canvas x:Name="Graph" ClipToBounds="True">
+                                        <Polygon x:Name="GraphFill" Fill="#1437F58B"/>
+                                        <Polyline x:Name="GraphLine" Stroke="{StaticResource Accent}" StrokeThickness="1.5" StrokeLineJoin="Round"/>
+                                    </Canvas>
+                                    <TextBlock x:Name="GraphHint" Text="the speed shows here&#x0a;during a run" Foreground="{StaticResource Faint}" TextAlignment="Center"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False"/>
+                                </Grid>
+                            </Border>
+                        </Grid>
+                    </Grid>
+                </Border>
+                <TextBlock Text="status" Style="{StaticResource Legend}"/>
+            </Grid>
+
+            <!-- time left table + log -->
+            <Grid x:Name="TablePart" Grid.Row="3" Margin="0,6,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="{DynamicResource TableCol}"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Grid>
+                    <Border BorderBrush="{StaticResource Line}" BorderThickness="1" Margin="0,9,0,0" Background="{StaticResource Panel}" Padding="12,14,12,8">
+                        <StackPanel>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="124"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="{DynamicResource PaceCol}"/>
+                                    <ColumnDefinition Width="{DynamicResource TimeCol}"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="size" Foreground="{StaticResource Dim}"/>
+                                <TextBlock Grid.Column="1" Text="left" Foreground="{StaticResource Dim}"/>
+                                <TextBlock Grid.Column="2" Text="pace" Foreground="{StaticResource Dim}" TextAlignment="Right"/>
+                                <TextBlock Grid.Column="3" Text="time" Foreground="{StaticResource Dim}" TextAlignment="Right"/>
+                            </Grid>
+                            <Border Height="1" Background="{StaticResource Line}" Margin="0,4,0,4"/>
+                            <ItemsControl ItemsSource="{Binding EtaRows}" Focusable="False">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid Margin="0,2,0,2">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="124"/>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="{DynamicResource PaceCol}"/>
+                                                <ColumnDefinition Width="{DynamicResource TimeCol}"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="{Binding Name}" Foreground="{Binding Color}"/>
+                                            <TextBlock Grid.Column="1" Text="{Binding Left}" Foreground="{Binding Color}" TextTrimming="CharacterEllipsis"/>
+                                            <TextBlock Grid.Column="2" Text="{Binding Pace}" Foreground="{Binding Color}" TextAlignment="Right"/>
+                                            <TextBlock Grid.Column="3" Text="{Binding Time}" Foreground="{Binding Color}" TextAlignment="Right"/>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <TextBlock x:Name="EtaNote" Text="" Foreground="{StaticResource Faint}" Margin="0,5,0,0" TextTrimming="CharacterEllipsis"/>
+                        </StackPanel>
+                    </Border>
+                    <TextBlock Text="time left, by file size" Style="{StaticResource Legend}"/>
+                </Grid>
+                <Grid Grid.Column="1" Margin="8,0,0,0">
+                    <Border BorderBrush="{StaticResource Line}" BorderThickness="1" Margin="0,9,0,0" Background="#050805" Padding="10,12,4,6">
+                        <ListBox x:Name="LogList" ItemsSource="{Binding LogLines}" Background="Transparent" BorderThickness="0" Focusable="False"
+                                 ItemContainerStyle="{StaticResource LogItem}" ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Visible"
+                                 VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.ScrollUnit="Pixel">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <!-- the time in its own column: a long path wraps under the text, never under the time -->
+                                    <DockPanel Margin="0,0,6,1">
+                                        <TextBlock DockPanel.Dock="Left" Text="{Binding Time}" Foreground="{StaticResource Faint}" Margin="0,0,8,0"/>
+                                        <TextBlock Text="{Binding Text}" Foreground="{Binding Color}" TextWrapping="Wrap"/>
+                                    </DockPanel>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </Border>
+                    <TextBlock Text="log" Style="{StaticResource Legend}"/>
+                </Grid>
+            </Grid>
+            </Grid>
+            </ScrollViewer>
+
+            <!-- footer -->
+            <DockPanel x:Name="Footer" Grid.Row="2" Margin="0,10,0,0">
+                <Button x:Name="StartBtn" Style="{StaticResource BtnGo}" Content="[ START ]" Click="OnStart" ToolTip="start (F5). hold shift to start even if space looks short"/>
+                <Button x:Name="PauseBtn" Style="{StaticResource Btn}" Content="[ PAUSE ]" Padding="16,6" Margin="8,0,0,0" Click="OnPause" ToolTip="pause, or carry on (space)"/>
+                <Button x:Name="StopBtn" Style="{StaticResource Btn}" Content="[ STOP ]" Padding="16,6" Margin="8,0,0,0" Click="OnStop" ToolTip="stop now (esc twice). nothing is lost"/>
+                <Button x:Name="LogBtn" Style="{StaticResource Btn}" Content="log" Padding="12,6" Margin="8,0,0,0" Click="OnOpenLog" ToolTip="the full report of the last run"/>
+                <TextBlock x:Name="KeyHint" Text="" Foreground="{StaticResource Faint}" VerticalAlignment="Center" HorizontalAlignment="Right" TextTrimming="CharacterEllipsis" Margin="16,0,0,0"/>
+            </DockPanel>
+
+            <Popup x:Name="RecentPop" StaysOpen="False" Placement="Bottom" AllowsTransparency="True">
+                <Border Background="#0A110C" BorderBrush="{StaticResource LineHi}" BorderThickness="1" Padding="6" MinWidth="260" MaxWidth="700">
+                    <StackPanel>
+                        <TextBlock x:Name="RecentTitle" Text="folders used before" Foreground="{StaticResource Dim}" Margin="6,2,6,6"/>
+                        <ItemsControl x:Name="RecentItems">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Button Style="{StaticResource Btn}" BorderBrush="Transparent" HorizontalContentAlignment="Left" Click="OnRecentPick" Tag="{Binding}">
+                                        <TextBlock Text="{Binding}" HorizontalAlignment="Left" Width="640" TextTrimming="CharacterEllipsis"/>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+            </Popup>
+        </Grid>
+    </Border>
+</Window>

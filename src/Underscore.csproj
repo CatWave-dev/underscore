@@ -1,0 +1,91 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AssemblyName>Underscore</AssemblyName>
+    <RootNamespace>Underscore</RootNamespace>
+    <Version>0.10.0</Version>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon Condition="Exists('underscore.ico')">underscore.ico</ApplicationIcon>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <NoWarn>CA1416;IL3000</NoWarn>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
+    <OutputPath>..\app\</OutputPath>
+    <TieredPGO>true</TieredPGO>
+  </PropertyGroup>
+
+  <!-- The tools' code, compiled straight from their own folders: everything except their App.xaml(.cs). -->
+  <ItemGroup>
+    <Compile Include="..\hauler\src\*.cs" Exclude="..\hauler\src\App.xaml.cs" Link="Hauler\%(Filename)%(Extension)" />
+    <Compile Include="..\sizer\src\*.cs" Exclude="..\sizer\src\App.xaml.cs" Link="Sizer\%(Filename)%(Extension)" />
+    <Compile Include="..\morpher\src\*.cs" Exclude="..\morpher\src\App.xaml.cs" Link="Morpher\%(Filename)%(Extension)" />
+    <Compile Include="..\squeezer\src\*.cs" Exclude="..\squeezer\src\App.xaml.cs" Link="Squeezer\%(Filename)%(Extension)" />
+    <Compile Include="..\cutter\src\*.cs" Exclude="..\cutter\src\App.xaml.cs" Link="Cutter\%(Filename)%(Extension)" />
+    <Compile Include="..\renamer\src\*.cs" Exclude="..\renamer\src\App.xaml.cs" Link="Renamer\%(Filename)%(Extension)" />
+    <Compile Include="..\finder\src\*.cs" Exclude="..\finder\src\App.xaml.cs" Link="Finder\%(Filename)%(Extension)" />
+    <Compile Include="..\caster\src\*.cs" Exclude="..\caster\src\App.xaml.cs" Link="Caster\%(Filename)%(Extension)" />
+    <Compile Include="..\wheel\src\*.cs" Link="Wheel\%(Filename)%(Extension)" />
+    <Compile Include="..\shared\Lang.cs" Link="Lang.cs" />
+  </ItemGroup>
+
+  <!-- The tools' window layouts. Two files called MainWindow.xaml cannot be linked from outside (their generated code
+       would land on the same name), so each is COPIED into gen\<Tool>\ before every build. gen\ is not a source:
+       never edit it, edit the tool's own MainWindow.xaml. -->
+  <ItemGroup>
+    <ToolLayout Include="..\hauler\src\MainWindow.xaml" Tool="Hauler" />
+    <ToolLayout Include="..\sizer\src\MainWindow.xaml" Tool="Sizer" />
+    <ToolLayout Include="..\morpher\src\MainWindow.xaml" Tool="Morpher" />
+    <ToolLayout Include="..\squeezer\src\MainWindow.xaml" Tool="Squeezer" />
+    <ToolLayout Include="..\cutter\src\MainWindow.xaml" Tool="Cutter" />
+    <ToolLayout Include="..\renamer\src\MainWindow.xaml" Tool="Renamer" />
+    <ToolLayout Include="..\finder\src\MainWindow.xaml" Tool="Finder" />
+    <ToolLayout Include="..\caster\src\MainWindow.xaml" Tool="Caster" />
+    <Page Remove="gen\**\*.xaml" />
+    <Page Include="gen\Hauler\MainWindow.xaml" />
+    <Page Include="gen\Sizer\MainWindow.xaml" />
+    <Page Include="gen\Morpher\MainWindow.xaml" />
+    <Page Include="gen\Squeezer\MainWindow.xaml" />
+    <Page Include="gen\Cutter\MainWindow.xaml" />
+    <Page Include="gen\Renamer\MainWindow.xaml" />
+    <Page Include="gen\Finder\MainWindow.xaml" />
+    <Page Include="gen\Caster\MainWindow.xaml" />
+  </ItemGroup>
+  <Target Name="BringToolLayouts" BeforeTargets="PrepareForBuild;MarkupCompilePass1">
+    <Copy SourceFiles="@(ToolLayout)" DestinationFiles="@(ToolLayout->'gen\%(Tool)\%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+  </Target>
+
+  <!-- Morpher's engine (ffmpeg) travels in its own assembly, loaded only when it has to be unpacked. -->
+  <ItemGroup>
+    <ProjectReference Include="..\morpher\engine\FfmpegPack\FfmpegPack.csproj" />
+  </ItemGroup>
+
+  <!-- Squeezer's archive engine (7-Zip's 7zr.exe, 0.6 MB), carried inside. -->
+  <ItemGroup>
+    <EmbeddedResource Include="..\squeezer\engine\pack\7zr.exe" LogicalName="7zr.exe" />
+  </ItemGroup>
+
+  <!-- The small helper behind "Underscore" in Explorer's right-click menu (17 KB, built by ..\menu\build.ps1 from
+       ..\menu\Stub.cs). The installer writes it next to Underscore.exe. -->
+  <ItemGroup>
+    <EmbeddedResource Include="..\menu\bin\UnderscoreMenu.exe" LogicalName="UnderscoreMenu.exe" />
+  </ItemGroup>
+
+  <!-- Icons inside the exe: for the tool windows, and written to disk at install time for the shortcuts. -->
+  <ItemGroup>
+    <Resource Include="..\hauler\src\hauler.ico" Link="icons\hauler.ico" />
+    <Resource Include="..\sizer\src\sizer.ico" Link="icons\sizer.ico" />
+    <Resource Include="..\morpher\src\morpher.ico" Link="icons\morpher.ico" />
+    <Resource Include="..\squeezer\src\squeezer.ico" Link="icons\squeezer.ico" />
+    <Resource Include="..\cutter\src\cutter.ico" Link="icons\cutter.ico" />
+    <Resource Include="..\renamer\src\renamer.ico" Link="icons\renamer.ico" />
+    <Resource Include="..\finder\src\finder.ico" Link="icons\finder.ico" />
+    <Resource Include="..\caster\src\caster.ico" Link="icons\caster.ico" />
+    <Resource Include="underscore.ico" Link="icons\underscore.ico" Condition="Exists('underscore.ico')" />
+  </ItemGroup>
+</Project>

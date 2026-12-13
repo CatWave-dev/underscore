@@ -1,0 +1,696 @@
+<Window x:Class="Sizer.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:Sizer"
+        xmlns:w="clr-namespace:Words"
+        Title="sizer" Width="1260" Height="960" MinWidth="900" MinHeight="600"
+        Background="#0A0906" Foreground="#F3E3B8"
+        FontFamily="Cascadia Mono, Cascadia Code, Consolas, Courier New" FontSize="13"
+        AllowDrop="True" Drop="OnFolderDrop" DragOver="OnFolderDragOver" Closing="OnWindowClosing" PreviewKeyDown="OnKey"
+        PreviewMouseDown="OnMouseButtons" PreviewTextInput="OnTypeAhead"
+        UseLayoutRounding="True" SnapsToDevicePixels="True">
+    <Window.TaskbarItemInfo>
+        <TaskbarItemInfo x:Name="Taskbar"/>
+    </Window.TaskbarItemInfo>
+    <Window.Resources>
+        <SolidColorBrush x:Key="Bg" Color="#0A0906"/>
+        <SolidColorBrush x:Key="Panel" Color="#0F0D08"/>
+        <SolidColorBrush x:Key="Line" Color="#3A2F16"/>
+        <SolidColorBrush x:Key="LineHi" Color="#7A6230"/>
+        <SolidColorBrush x:Key="Text" Color="#F3E3B8"/>
+        <SolidColorBrush x:Key="Bright" Color="#FFF7E0"/>
+        <SolidColorBrush x:Key="Dim" Color="#94845C"/>
+        <SolidColorBrush x:Key="Faint" Color="#5A4E32"/>
+        <SolidColorBrush x:Key="Accent" Color="#FFC857"/>
+        <SolidColorBrush x:Key="Go" Color="#37F58B"/>
+        <SolidColorBrush x:Key="Red" Color="#FF6B5E"/>
+
+        <DrawingBrush x:Key="SegOn" TileMode="Tile" Viewport="0,0,8,32" ViewportUnits="Absolute" Viewbox="0,0,8,32" ViewboxUnits="Absolute" Stretch="None">
+            <DrawingBrush.Drawing>
+                <GeometryDrawing Brush="#FFC857">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="0,0,6,32"/>
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingBrush.Drawing>
+        </DrawingBrush>
+        <DrawingBrush x:Key="SegOff" TileMode="Tile" Viewport="0,0,8,32" ViewportUnits="Absolute" Viewbox="0,0,8,32" ViewboxUnits="Absolute" Stretch="None">
+            <DrawingBrush.Drawing>
+                <GeometryDrawing Brush="#261F0E">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="0,0,6,32"/>
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingBrush.Drawing>
+        </DrawingBrush>
+        <DrawingBrush x:Key="SegGo" TileMode="Tile" Viewport="0,0,8,32" ViewportUnits="Absolute" Viewbox="0,0,8,32" ViewboxUnits="Absolute" Stretch="None">
+            <DrawingBrush.Drawing>
+                <GeometryDrawing Brush="#37F58B">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="0,0,6,32"/>
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingBrush.Drawing>
+        </DrawingBrush>
+        <DrawingBrush x:Key="SegRed" TileMode="Tile" Viewport="0,0,8,32" ViewportUnits="Absolute" Viewbox="0,0,8,32" ViewboxUnits="Absolute" Stretch="None">
+            <DrawingBrush.Drawing>
+                <GeometryDrawing Brush="#FF6B5E">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="0,0,6,32"/>
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingBrush.Drawing>
+        </DrawingBrush>
+
+        <Style x:Key="Seg" TargetType="ProgressBar">
+            <Setter Property="Height" Value="10"/>
+            <Setter Property="Foreground" Value="{StaticResource SegOn}"/>
+            <Setter Property="Background" Value="{StaticResource SegOff}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ProgressBar">
+                        <Grid>
+                            <Border x:Name="PART_Track" Background="{TemplateBinding Background}"/>
+                            <Border x:Name="PART_Indicator" Background="{TemplateBinding Foreground}" HorizontalAlignment="Left"/>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="Legend" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource Accent}"/>
+            <Setter Property="Background" Value="{StaticResource Bg}"/>
+            <Setter Property="HorizontalAlignment" Value="Left"/>
+            <Setter Property="VerticalAlignment" Value="Top"/>
+            <Setter Property="Margin" Value="12,0,0,0"/>
+            <Setter Property="Padding" Value="5,0"/>
+        </Style>
+
+        <Style x:Key="Btn" TargetType="Button">
+            <Setter Property="Foreground" Value="{StaticResource Text}"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderBrush" Value="{StaticResource Line}"/>
+            <Setter Property="Padding" Value="10,3"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="IsTabStop" Value="False"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="B" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="False"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="B" Property="BorderBrush" Value="{StaticResource Accent}"/>
+                                <Setter TargetName="B" Property="Background" Value="#241C0A"/>
+                                <Setter Property="Foreground" Value="{StaticResource Bright}"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="B" Property="Background" Value="#3A2D10"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.35"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="BtnGo" TargetType="Button" BasedOn="{StaticResource Btn}">
+            <Setter Property="Foreground" Value="{StaticResource Accent}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource Accent}"/>
+            <Setter Property="Background" Value="#1E1707"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Padding" Value="18,6"/>
+        </Style>
+
+        <Style x:Key="Link" TargetType="Button">
+            <Setter Property="Foreground" Value="{StaticResource Text}"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="IsTabStop" Value="False"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="Transparent">
+                            <ContentPresenter RecognizesAccessKey="False"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Foreground" Value="{StaticResource Accent}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- a drive: name, bar, free space -->
+        <Style x:Key="DriveBtn" TargetType="Button" BasedOn="{StaticResource Btn}">
+            <Setter Property="Padding" Value="10,5"/>
+            <Setter Property="Margin" Value="0,0,8,0"/>
+        </Style>
+
+        <Style x:Key="Pill" TargetType="ToggleButton">
+            <Setter Property="Foreground" Value="{StaticResource Dim}"/>
+            <Setter Property="Padding" Value="9,2"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="IsTabStop" Value="False"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <Border x:Name="B" Background="Transparent" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="False"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Foreground" Value="{StaticResource Bright}"/>
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="B" Property="Background" Value="{StaticResource Accent}"/>
+                                <Setter Property="Foreground" Value="#1A1203"/>
+                                <Setter Property="FontWeight" Value="Bold"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="Check" TargetType="CheckBox">
+            <Setter Property="Foreground" Value="{StaticResource Text}"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="IsTabStop" Value="False"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="CheckBox">
+                        <StackPanel Orientation="Horizontal" Background="Transparent">
+                            <TextBlock x:Name="Mark" Text="[ ]" Foreground="{StaticResource Dim}" VerticalAlignment="Center"/>
+                            <ContentPresenter Margin="6,0,0,0" VerticalAlignment="Center" RecognizesAccessKey="False"/>
+                        </StackPanel>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Mark" Property="Text" Value="{w:T '[x]'}"/>
+                                <Setter TargetName="Mark" Property="Foreground" Value="{StaticResource Go}"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Foreground" Value="{StaticResource Bright}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="Field" TargetType="TextBox">
+            <Setter Property="Foreground" Value="{StaticResource Bright}"/>
+            <Setter Property="Background" Value="#060503"/>
+            <Setter Property="BorderBrush" Value="{StaticResource Line}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CaretBrush" Value="{StaticResource Accent}"/>
+            <Setter Property="SelectionBrush" Value="{StaticResource Accent}"/>
+            <Setter Property="Padding" Value="5,2"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border x:Name="B" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
+                            <Grid>
+                                <TextBlock x:Name="Hint" Text="{TemplateBinding Tag}" Foreground="{StaticResource Faint}" Margin="8,0,8,0" VerticalAlignment="Center" IsHitTestVisible="False" Visibility="Collapsed" TextTrimming="CharacterEllipsis"/>
+                                <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}" VerticalAlignment="Center" Opacity="0"/>
+                                <!-- not being typed in: the text, cut with "…" when it is too long (the full text is in the tooltip) -->
+                                <TextBlock x:Name="Shown" Text="{TemplateBinding Text}" Foreground="{TemplateBinding Foreground}" Margin="7,0,7,0" VerticalAlignment="Center" IsHitTestVisible="False" TextTrimming="CharacterEllipsis"/>
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="Text" Value="">
+                                <Setter TargetName="Hint" Property="Visibility" Value="Visible"/>
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="PART_ContentHost" Property="Opacity" Value="1"/>
+                                <Setter TargetName="Shown" Property="Visibility" Value="Hidden"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="B" Property="BorderBrush" Value="{StaticResource LineHi}"/>
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="B" Property="BorderBrush" Value="{StaticResource Accent}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style TargetType="ScrollBar">
+            <Setter Property="Width" Value="10"/>
+            <Setter Property="MinWidth" Value="10"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ScrollBar">
+                        <Grid Background="Transparent">
+                            <Track x:Name="PART_Track" IsDirectionReversed="True">
+                                <Track.Thumb>
+                                    <Thumb>
+                                        <Thumb.Template>
+                                            <ControlTemplate TargetType="Thumb">
+                                                <Border Background="#5A4A22" Margin="3,1"/>
+                                            </ControlTemplate>
+                                        </Thumb.Template>
+                                    </Thumb>
+                                </Track.Thumb>
+                            </Track>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <!-- a list that fits: the bar keeps its room (so headings and numbers line up) but shows nothing -->
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="PART_Track" Property="Visibility" Value="Hidden"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style TargetType="ToolTip">
+            <Setter Property="Background" Value="#0F0D08"/>
+            <Setter Property="Foreground" Value="{StaticResource Text}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource LineHi}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="8,4"/>
+            <Setter Property="FontFamily" Value="Cascadia Mono, Cascadia Code, Consolas, Courier New"/>
+        </Style>
+
+        <!-- a list line: the selected one gets a ">" cursor, like in a terminal -->
+        <Style x:Key="Line1" TargetType="ListBoxItem">
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Foreground" Value="{StaticResource Text}"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="B" Background="Transparent" Padding="0,2,6,2">
+                            <DockPanel>
+                                <TextBlock x:Name="Cur" Text="&gt;" Width="16" Foreground="{StaticResource Accent}" FontWeight="Bold" Visibility="Hidden" Margin="4,0,0,0"/>
+                                <ContentPresenter/>
+                            </DockPanel>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="B" Property="Background" Value="#17120A"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="B" Property="Background" Value="#241C0A"/>
+                                <Setter TargetName="Cur" Property="Visibility" Value="Visible"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="BtnRed" TargetType="Button" BasedOn="{StaticResource Btn}">
+            <Setter Property="Foreground" Value="{StaticResource Red}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource Red}"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+        </Style>
+
+        <!-- right-click menu, same look -->
+        <Style TargetType="ContextMenu">
+            <Setter Property="FontFamily" Value="Cascadia Mono, Cascadia Code, Consolas, Courier New"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Foreground" Value="{StaticResource Text}"/>
+            <Setter Property="HasDropShadow" Value="False"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ContextMenu">
+                        <Border Background="#0F0D08" BorderBrush="{StaticResource LineHi}" BorderThickness="1" Padding="4">
+                            <StackPanel IsItemsHost="True"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style TargetType="MenuItem">
+            <Setter Property="Foreground" Value="{StaticResource Text}"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="MenuItem">
+                        <Border x:Name="B" Background="Transparent" Padding="12,4,22,4">
+                            <ContentPresenter ContentSource="Header" RecognizesAccessKey="False"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsHighlighted" Value="True">
+                                <Setter TargetName="B" Property="Background" Value="#2A2110"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.35"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style TargetType="Separator">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Separator">
+                        <Border Height="1" Background="{StaticResource Line}" Margin="6,4"/>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Border x:Name="Root" Background="{StaticResource Bg}" Padding="16,10,16,12">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*" MinHeight="320"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- header -->
+            <DockPanel Grid.Row="0" Margin="2,0,0,2">
+                <!-- F1: a fixed width, right-aligned: nothing moves when the tag changes -->
+                <TextBlock x:Name="StateTag" DockPanel.Dock="Right" Text="[ idle ]" Foreground="{StaticResource Dim}" VerticalAlignment="Bottom" FontWeight="Bold" Width="130" TextAlignment="Right"/>
+                <TextBlock VerticalAlignment="Bottom"><Run Text="% sizer" Foreground="{StaticResource Accent}" FontSize="22" FontWeight="Bold"/><Run Text="_" Foreground="{StaticResource Accent}" FontSize="22"/><Run Text="   what fills the drive" Foreground="{StaticResource Dim}"/></TextBlock>
+            </DockPanel>
+
+            <!-- where -->
+            <Grid Grid.Row="1" Margin="0,6,0,0">
+                <Border BorderBrush="{StaticResource Line}" BorderThickness="1" Margin="0,9,0,0" Background="{StaticResource Panel}" Padding="12,14,12,10">
+                    <StackPanel>
+                        <ItemsControl x:Name="DriveList" Focusable="False">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Button Style="{StaticResource DriveBtn}" Click="OnDrive" ToolTip="{Binding Tip}">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="{Binding Name}" Foreground="{StaticResource Bright}" FontWeight="Bold" VerticalAlignment="Center"/>
+                                            <ProgressBar Style="{StaticResource Seg}" Width="88" Height="8" Margin="8,0,8,0" Value="{Binding Percent, Mode=OneWay}" Foreground="{Binding Bar}" VerticalAlignment="Center"/>
+                                            <TextBlock Text="{Binding Free}" Foreground="{StaticResource Dim}" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <DockPanel Margin="0,9,0,0">
+                            <TextBlock Text="scan&gt; " Foreground="{StaticResource Accent}" VerticalAlignment="Center" FontWeight="Bold"/>
+                            <Button x:Name="StopBtn" DockPanel.Dock="Right" Style="{StaticResource Btn}" Content="[ STOP ]" Padding="14,4" Margin="6,0,0,0" Click="OnStop" ToolTip="stop the scan (esc)"/>
+                            <Button x:Name="ScanBtn" DockPanel.Dock="Right" Style="{StaticResource BtnGo}" Content="[ SCAN ]" Padding="16,4" Margin="6,0,0,0" Click="OnScan" ToolTip="scan this folder (enter, or F5 to scan again; ctrl+v scans a folder you copied)"/>
+                            <Button DockPanel.Dock="Right" Style="{StaticResource Btn}" Content="browse" Margin="6,0,0,0" Click="OnBrowse" ToolTip="pick a folder"/>
+                            <TextBox x:Name="PathBox" Style="{StaticResource Field}" KeyDown="OnPathKey" Tag="{w:T 'click a drive above, type a folder, browse, or drop a folder on the window'}"
+                                     ToolTip="{w:T 'the folder to scan (ctrl+l or F4 to type here)'}"/>
+                        </DockPanel>
+                        <DockPanel Margin="0,8,0,0">
+                            <ProgressBar x:Name="ScanBar" DockPanel.Dock="Left" Style="{StaticResource Seg}" Width="240" Height="10" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                            <TextBlock x:Name="ScanLine" Text="nothing scanned yet" Foreground="{StaticResource Dim}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"
+                                       ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/>
+                        </DockPanel>
+                    </StackPanel>
+                </Border>
+                <TextBlock Text="where" Style="{StaticResource Legend}"/>
+            </Grid>
+
+            <!-- left: folders, then what is selected. right: the map, full height -->
+            <Grid x:Name="Panes" Grid.Row="2" Margin="0,6,0,0" SizeChanged="OnPanesSize">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" MinWidth="620"/>
+                    <ColumnDefinition Width="8"/>
+                    <ColumnDefinition x:Name="MapCol" Width="430" MinWidth="220"/>
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*" MinHeight="160"/>
+                    <RowDefinition Height="6"/>
+                    <RowDefinition x:Name="MoveRow" Height="236" MinHeight="120"/>
+                </Grid.RowDefinitions>
+
+                <!-- the two dividers: drag one to give the map (or the "to move" list) more room; double-click = back to normal -->
+                <GridSplitter x:Name="MapSplit" Grid.Column="1" Grid.RowSpan="3" Margin="0,9,0,0" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" ResizeDirection="Columns" ResizeBehavior="PreviousAndNext"
+                              Cursor="SizeWE" Focusable="False" DragCompleted="OnSplitDone" MouseDoubleClick="OnSplitReset" ToolTip="drag to make the map bigger or smaller  ·  double-click: back to normal">
+                    <GridSplitter.Template>
+                        <ControlTemplate TargetType="GridSplitter">
+                            <Border Background="Transparent">
+                                <Border x:Name="Grip" Width="2" Height="54" Background="{StaticResource LineHi}" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Grip" Property="Background" Value="{StaticResource Accent}"/>
+                                </Trigger>
+                                <Trigger Property="IsDragging" Value="True">
+                                    <Setter TargetName="Grip" Property="Background" Value="{StaticResource Accent}"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </GridSplitter.Template>
+                </GridSplitter>
+                <GridSplitter x:Name="MoveSplit" Grid.Row="1" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" ResizeDirection="Rows" ResizeBehavior="PreviousAndNext"
+                              Cursor="SizeNS" Focusable="False" DragCompleted="OnSplitDone" MouseDoubleClick="OnSplitReset" ToolTip="drag to give the list below more or less room  ·  double-click: back to normal">
+                    <GridSplitter.Template>
+                        <ControlTemplate TargetType="GridSplitter">
+                            <Border Background="Transparent">
+                                <Border x:Name="Grip" Width="54" Height="2" Background="{StaticResource LineHi}" VerticalAlignment="Bottom" HorizontalAlignment="Center"/>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Grip" Property="Background" Value="{StaticResource Accent}"/>
+                                </Trigger>
+                                <Trigger Property="IsDragging" Value="True">
+                                    <Setter TargetName="Grip" Property="Background" Value="{StaticResource Accent}"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </GridSplitter.Template>
+                </GridSplitter>
+
+                <Grid>
+                    <Border BorderBrush="{StaticResource Line}" BorderThickness="1" Margin="0,9,0,0" Background="{StaticResource Panel}" Padding="0,12,0,0">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+                            <DockPanel Margin="12,0,12,6">
+                                <Button x:Name="UpBtn" Style="{StaticResource Btn}" Padding="8,1" Margin="0,0,10,0" Click="OnUp" ToolTip="one folder up (backspace)"/>
+                                <TextBlock x:Name="HereText" DockPanel.Dock="Right" Foreground="{StaticResource Dim}" VerticalAlignment="Center" Margin="10,0,0,0"/>
+                                <ItemsControl x:Name="Crumbs" Focusable="False" VerticalAlignment="Center">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <StackPanel Orientation="Horizontal"/>
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Orientation="Horizontal">
+                                                <Button Style="{StaticResource Link}" Click="OnCrumb" ToolTip="{w:T 'go to this folder'}">
+                                                    <TextBlock Text="{Binding Text}" Foreground="{Binding Brush}" FontWeight="Bold"/>
+                                                </Button>
+                                                <TextBlock Text="{Binding Sep}" Foreground="{StaticResource Faint}" Margin="4,0,4,0"/>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </DockPanel>
+                            <Border Grid.Row="1" BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,1" Padding="20,3,16,3">
+                                <Grid x:Name="HeadGrid">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="38"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="128"/>
+                                        <ColumnDefinition Width="74"/>
+                                        <ColumnDefinition Width="84"/>
+                                        <ColumnDefinition Width="56"/>
+                                        <ColumnDefinition Width="80"/>
+                                        <ColumnDefinition Width="{x:Static local:MainWindow.AgeWidth}"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Button Grid.Column="1" Style="{StaticResource Link}" Click="OnSortName" HorizontalAlignment="Left" ToolTip="sort by name"><TextBlock Text="name" Foreground="{StaticResource Dim}"/></Button>
+                                    <TextBlock Grid.Column="2" Text="seems to be" Foreground="{StaticResource Dim}" ToolTip="Sizer's guess from the name: a cache, temp files, build output, an old backup… may be junk you can move away or delete. green = maybe junk, red = check inside first"/>
+                                    <TextBlock Grid.Column="3" Text="part" Foreground="{StaticResource Dim}" ToolTip="how much of the folder on screen this line takes up, as a bar"/>
+                                    <Button Grid.Column="4" Style="{StaticResource Link}" Click="OnSortSize" HorizontalAlignment="Right" ToolTip="sort by size"><TextBlock Text="size" Foreground="{StaticResource Dim}"/></Button>
+                                    <TextBlock Grid.Column="5" Text="%" Foreground="{StaticResource Dim}" TextAlignment="Right" ToolTip="the same part, in percent"/>
+                                    <Button Grid.Column="6" Style="{StaticResource Link}" Click="OnSortFiles" HorizontalAlignment="Right" ToolTip="sort by number of files"><TextBlock Text="files" Foreground="{StaticResource Dim}"/></Button>
+                                    <Button Grid.Column="7" Style="{StaticResource Link}" Click="OnSortAge" HorizontalAlignment="Right" ToolTip="sort by last change"><TextBlock Text="changed" Foreground="{StaticResource Dim}"/></Button>
+                                </Grid>
+                            </Border>
+                            <ListBox x:Name="FolderList" Grid.Row="2" Background="Transparent" BorderThickness="0" Padding="0" ItemContainerStyle="{StaticResource Line1}"
+                                     ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Visible" VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.ScrollUnit="Item"
+                                     MouseDoubleClick="OnRowDouble" SelectionChanged="OnListPick" GotKeyboardFocus="OnListFocus"
+                                     PreviewMouseRightButtonDown="OnListRightDown" ContextMenuOpening="OnRowMenuOpening" ItemsSource="{Binding Rows}">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="38"/>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="128"/>
+                                                <ColumnDefinition Width="74"/>
+                                                <ColumnDefinition Width="84"/>
+                                                <ColumnDefinition Width="56"/>
+                                                <ColumnDefinition Width="80"/>
+                                                <ColumnDefinition Width="{x:Static local:MainWindow.AgeWidth}"/>
+                                            </Grid.ColumnDefinitions>
+                                            <CheckBox Style="{StaticResource Check}" IsChecked="{Binding Selected}" Visibility="{Binding CheckVisibility}" ToolTip="{w:T 'tick it to add it to the selection below (space)'}"/>
+                                            <TextBlock Grid.Column="1" Text="{Binding Name}" Foreground="{Binding NameBrush}" TextTrimming="CharacterEllipsis" Margin="0,0,10,0" ToolTip="{Binding Name}"/>
+                                            <TextBlock Grid.Column="2" Text="{Binding KindText}" Foreground="{Binding KindBrush}" ToolTip="{Binding KindTip}" TextTrimming="CharacterEllipsis" Margin="0,0,6,0"/>
+                                            <ProgressBar Grid.Column="3" Style="{StaticResource Seg}" Height="8" Value="{Binding Percent, Mode=OneWay}" Foreground="{Binding Bar}" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                                            <TextBlock Grid.Column="4" Text="{Binding SizeText}" TextAlignment="Right"/>
+                                            <TextBlock Grid.Column="5" Text="{Binding PctText}" Foreground="{StaticResource Dim}" TextAlignment="Right"/>
+                                            <TextBlock Grid.Column="6" Text="{Binding FilesText}" Foreground="{StaticResource Dim}" TextAlignment="Right"/>
+                                            <TextBlock Grid.Column="7" Text="{Binding AgeText}" Foreground="{StaticResource Faint}" TextAlignment="Right"/>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                            <TextBlock x:Name="EmptyHint" Grid.Row="2" Text="[ click a drive, or drop a folder here ]" Foreground="{StaticResource Dim}" FontSize="15" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False"/>
+                        </Grid>
+                    </Border>
+                    <TextBlock x:Name="FoldersLegend" Text="folders" Style="{StaticResource Legend}"/>
+                </Grid>
+
+                <!-- what is selected, each with its own destination -->
+                <Grid Grid.Row="2">
+                    <Border BorderBrush="{StaticResource Line}" BorderThickness="1" Margin="0,9,0,0" Background="{StaticResource Panel}" Padding="0,13,0,0">
+                        <DockPanel>
+                            <DockPanel DockPanel.Dock="Top" Margin="12,0,12,6">
+                                <Border BorderBrush="{StaticResource Line}" BorderThickness="1" HorizontalAlignment="Left">
+                                    <StackPanel Orientation="Horizontal">
+                                        <RadioButton x:Name="TabPicked" Style="{StaticResource Pill}" Content="selected" GroupName="tab" Click="OnTab" IsChecked="True" ToolTip="what you ticked, and where each one goes"/>
+                                        <RadioButton x:Name="TabGo" Style="{StaticResource Pill}" Content="maybe junk" GroupName="tab" Click="OnTab" ToolTip="folders whose names say cache, temp, build output or old backup: often safe to move away or delete, but it is only a guess from the names"/>
+                                    </StackPanel>
+                                </Border>
+                                <TextBlock x:Name="SummaryText" Text="" Foreground="{StaticResource Dim}" Margin="14,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/>
+                            </DockPanel>
+                            <!-- one place for every ticked line: it belongs with these lines, so it sits under them -->
+                            <DockPanel x:Name="AllToRow" DockPanel.Dock="Bottom" Margin="12,6,12,8">
+                                <TextBlock Text="same place for all: " Foreground="{StaticResource Dim}" VerticalAlignment="Center" ToolTip="a folder typed here fills the 'to' of every line above (except the ones you set by hand)"/>
+                                <CheckBox x:Name="LayoutBox" DockPanel.Dock="Right" Style="{StaticResource Check}" Content="same folders" VerticalAlignment="Center" Margin="12,0,0,0" IsChecked="True" Click="OnLayout"
+                                          ToolTip="keep the folder layout under the folder you pick (F:\a\b\cache goes into that folder\a\b), so it can be put back"/>
+                                <Button DockPanel.Dock="Right" Style="{StaticResource Btn}" Content="browse" Padding="8,1" Margin="6,0,0,0" Click="OnDestBrowse"/>
+                                <TextBox x:Name="DestBox" Style="{StaticResource Field}" TextChanged="OnDestAll" Tag="{w:T 'for example G:\\moved-from-F'}" MouseDoubleClick="OnDestBoxDouble"
+                                         ToolTip="a folder typed here fills the 'to' of every line above (except the ones you set by hand)"/>
+                            </DockPanel>
+                            <Grid>
+                                <ListBox x:Name="BasketList" Background="Transparent" BorderThickness="0" ItemContainerStyle="{StaticResource Line1}" SelectionMode="Extended"
+                                         ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Visible" VirtualizingPanel.ScrollUnit="Item" ItemsSource="{Binding Basket}">
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="34"/>
+                                                    <ColumnDefinition Width="80"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="34"/>
+                                                    <ColumnDefinition Width="1.15*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <Button Style="{StaticResource Btn}" Content="{w:T 'x'}" Padding="7,0" HorizontalAlignment="Left" VerticalAlignment="Center" Click="OnBasketRemove" ToolTip="{w:T 'untick it'}"/>
+                                                <TextBlock Grid.Column="1" Text="{Binding SizeText}" TextAlignment="Right" Margin="0,0,14,0" VerticalAlignment="Center"/>
+                                                <TextBlock Grid.Column="2" Text="{Binding Shown}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Path}" VerticalAlignment="Center"/>
+                                                <TextBlock Grid.Column="3" Text="{w:T 'to'}" Foreground="{StaticResource Dim}" VerticalAlignment="Center" TextAlignment="Center"/>
+                                                <TextBox Grid.Column="4" Style="{StaticResource Field}" Text="{Binding Dest, UpdateSourceTrigger=PropertyChanged}" Tag="{w:T 'no place yet: you choose in Hauler'}"
+                                                         AllowDrop="True" PreviewDragOver="OnDestDragOver" PreviewDrop="OnDestDrop">
+                                                    <TextBox.ToolTip>
+                                                        <TextBlock><Run Text="{Binding Dest, Mode=OneWay}" Foreground="{StaticResource Bright}"/><LineBreak/><Run Text="{w:T 'the folder this one goes into: type, paste, browse, or drop a folder here'}"/></TextBlock>
+                                                    </TextBox.ToolTip>
+                                                </TextBox>
+                                                <Button Grid.Column="5" Style="{StaticResource Btn}" Content="{w:T 'browse'}" Padding="8,1" Margin="6,0,0,0" Click="OnBasketBrowse" ToolTip="{w:T 'pick where this one goes. highlight several lines first (ctrl+click or shift+click) to set them all'}"/>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                                <ListBox x:Name="FindingList" Background="Transparent" BorderThickness="0" ItemContainerStyle="{StaticResource Line1}" Visibility="Collapsed"
+                                         ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Visible" VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.ScrollUnit="Item"
+                                         MouseDoubleClick="OnFindingDouble" SelectionChanged="OnListPick" GotKeyboardFocus="OnListFocus" ItemsSource="{Binding Findings}">
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="38"/>
+                                                    <ColumnDefinition Width="{x:Static local:MainWindow.FindKindWidth}"/>
+                                                    <ColumnDefinition Width="84"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <CheckBox Style="{StaticResource Check}" IsChecked="{Binding Selected}" ToolTip="{w:T 'tick it to add it to the selection'}"/>
+                                                <TextBlock Grid.Column="1" Text="{Binding KindText}" Foreground="{Binding KindBrush}" ToolTip="{Binding KindText}" TextTrimming="CharacterEllipsis"/>
+                                                <TextBlock Grid.Column="2" Text="{Binding SizeText}" TextAlignment="Right" Margin="0,0,14,0"/>
+                                                <TextBlock Grid.Column="3" Text="{Binding Shown}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Path}"/>
+                                                <TextBlock Grid.Column="4" Text="{Binding Note}" Foreground="{Binding NoteBrush}" Margin="14,0,0,0"/>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                                <TextBlock x:Name="BasketHint" Foreground="{StaticResource Faint}" HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center" IsHitTestVisible="False" TextWrapping="Wrap" Margin="16,0"
+                                           Text="nothing ticked: the big button hands the highlighted folder to Hauler.&#x0a;tick several (space, or the [ ] boxes) and they show up here, each with its own place."/>
+                            </Grid>
+                        </DockPanel>
+                    </Border>
+                    <TextBlock Text="to move" Style="{StaticResource Legend}"/>
+                </Grid>
+
+                <Grid Grid.Column="2" Grid.RowSpan="3">
+                    <Border BorderBrush="{StaticResource Line}" BorderThickness="1" Margin="0,9,0,0" Background="{StaticResource Panel}" Padding="10,14,10,8">
+                        <DockPanel>
+                            <!-- the same "up" as over the folders, here where the hand is when it clicks in the map -->
+                            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,7">
+                                <Button x:Name="MapUpBtn" DockPanel.Dock="Left" Style="{StaticResource Btn}" Padding="8,1" Margin="0,0,10,0" Click="OnUp" IsEnabled="False" ToolTip="one folder up (backspace)"/>
+                                <TextBlock x:Name="MapWhere" Text="" Foreground="{StaticResource Dim}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/>
+                            </DockPanel>
+                            <TextBlock x:Name="MapLegend" DockPanel.Dock="Bottom" Margin="0,7,0,0" TextTrimming="CharacterEllipsis"><Run Text="&#x25A0;" Foreground="{StaticResource Accent}"/><Run Text=" ordinary   " Foreground="{StaticResource Dim}" ToolTip="ordinary folders and files: nothing special about them"/><Run Text="&#x25A0;" Foreground="{StaticResource Go}"/><Run Text=" maybe junk   " Foreground="{StaticResource Dim}" ToolTip="green: by its name it is a cache, temp files or build output: often safe to move away or delete (a guess)"/><Run Text="&#x25A1;" Foreground="{StaticResource Red}"/><Run Text=" check inside first" Foreground="{StaticResource Dim}" ToolTip="red frame: its name says junk, but it holds git work or a few huge files: look inside before moving or deleting it"/></TextBlock>
+                            <Border BorderBrush="{StaticResource Line}" BorderThickness="1">
+                                <Grid>
+                                    <local:TreemapView x:Name="Map" ContextMenuOpening="OnMapMenuOpening"/>
+                                    <TextBlock x:Name="MapHint" Foreground="{StaticResource Dim}" HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" Margin="20,0" IsHitTestVisible="False"
+                                               Text="click a drive above (or drop a folder): the biggest things show here as blocks. click a block to go in."/>
+                                </Grid>
+                            </Border>
+                        </DockPanel>
+                    </Border>
+                    <TextBlock Text="map" Style="{StaticResource Legend}"/>
+                </Grid>
+            </Grid>
+
+            <!-- footer -->
+            <StackPanel x:Name="Footer" Grid.Row="3" Margin="0,10,0,0">
+                <Grid>
+                    <DockPanel x:Name="FooterBar">
+                        <Button x:Name="NoneBtn" DockPanel.Dock="Right" Style="{StaticResource Btn}" Content="none" Padding="10,6" Margin="6,0,0,0" Click="OnNone" ToolTip="untick everything (esc)"/>
+                        <!-- always takes its room (Hidden, not Collapsed): nothing moves when it appears -->
+                        <Button x:Name="DeleteBtn" DockPanel.Dock="Right" Style="{StaticResource Btn}" Content="delete…" Padding="10,6" Margin="6,0,0,0" Click="OnDeleteBtn" Visibility="Hidden"
+                                ToolTip="delete the highlighted line: it asks first, to the Recycle Bin or for good (del)"/>
+                        <Button x:Name="CopyBtn" DockPanel.Dock="Right" Style="{StaticResource Btn}" Content="copy paths" Padding="10,6" Margin="6,0,0,0" Click="OnCopyPaths" ToolTip="put the paths on the clipboard (ctrl+c)"/>
+                        <Button x:Name="HaulBtn" DockPanel.Dock="Right" Style="{StaticResource BtnGo}" Content="[ MOVE WITH HAULER ]" Margin="12,0,0,0" Click="OnHauler"
+                                ToolTip="opens Hauler with the ticked lines (or, when nothing is ticked, the highlighted one) ready to move; nothing happens until you press start there"/>
+                        <!-- last: it takes what is left, so its words never push a button -->
+                        <TextBlock x:Name="SelText" Text="click a line to move it" Foreground="{StaticResource Dim}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                    </DockPanel>
+                    <!-- asked before anything is deleted: in the footer, where the hand is, in the footer's own room -->
+                    <Border x:Name="ConfirmBar" BorderBrush="{StaticResource Red}" BorderThickness="1" Background="#1C0B08" Padding="10,0" Visibility="Collapsed">
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Style="{StaticResource Btn}" Content="[ no ]" Padding="12,3" Margin="6,0,0,0" VerticalAlignment="Center" Click="OnDeleteNo" ToolTip="keep it (esc)"/>
+                            <Button x:Name="DeleteGood" DockPanel.Dock="Right" Style="{StaticResource BtnRed}" Content="[ DELETE FOR GOOD ]" Padding="12,3" Margin="6,0,0,0" VerticalAlignment="Center" Click="OnDeleteGood" Background="#3A0F0A"/>
+                            <Button x:Name="DeleteYes" DockPanel.Dock="Right" Style="{StaticResource Btn}" Content="[ YES, TO THE RECYCLE BIN ]" Padding="12,3" Margin="12,0,0,0" VerticalAlignment="Center" Click="OnDeleteYes" BorderBrush="{StaticResource Accent}"/>
+                            <TextBlock x:Name="ConfirmText" Foreground="{StaticResource Red}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                        </DockPanel>
+                    </Border>
+                </Grid>
+                <TextBlock x:Name="StatusText" Text="" Foreground="{StaticResource Faint}" Margin="0,7,0,0" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/>
+            </StackPanel>
+        </Grid>
+    </Border>
+</Window>

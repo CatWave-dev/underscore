@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Carries ffmpeg.exe inside one assembly. Nothing loads this assembly until the engine has to be unpacked
+       (once per PC), so the tools start as fast as before. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>FfmpegPack</AssemblyName>
+    <RootNamespace>FfmpegPack</RootNamespace>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <DebugType>none</DebugType>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="..\pack\ffmpeg.exe" LogicalName="ffmpeg.exe" />
+    <EmbeddedResource Include="..\pack\ffmpeg-LICENSE.txt" LogicalName="ffmpeg-LICENSE.txt" />
+  </ItemGroup>
+</Project>

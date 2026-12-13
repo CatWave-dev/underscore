@@ -1,0 +1,30 @@
+# build output
+bin/
+obj/
+obj-standalone/
+app/
+app-next/
+dist/
+src/gen/
+
+# the two engines are other people's programs: see THIRD-PARTY.md
+**/engine/download/
+**/engine/pack/
+**/engine/unpacked/
+*.exe
+*.dll
+*.zip
+*.7z
+
+# working notes, review reports and test runs: not part of the program
+NOTES.md
+docs/REVIEW-*
+docs/FRENCH-helpers.md
+docs/FRENCH-proofreading-*
+test-runs/
+test-tmp*/
+real-test/
+*.log
+
+# pictures: only the ones the README files show are kept (added by name)
+**/docs/*.png

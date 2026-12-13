@@ -1,0 +1,48 @@
+<Window x:Class="LangTest.Win"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:w="clr-namespace:Words"
+        Title="the title" Width="420" Height="420" ShowActivated="False" ShowInTaskbar="False">
+  <StackPanel>
+    <TextBlock x:Name="A" Text="copy"/>
+    <TextBlock x:Name="B">one <Run x:Name="B2" Text="two"/></TextBlock>
+    <Button x:Name="C" Content="[ STOP ]" ToolTip="stop now (esc twice)"/>
+    <CheckBox x:Name="D" Content="check every copy"/>
+    <TextBlock x:Name="E" Text="{Binding Name}"/>
+    <ComboBox x:Name="F"><ComboBoxItem Content="copy"/><ComboBoxItem Content="move"/></ComboBox>
+    <ListBox x:Name="G" Height="60">
+      <ListBox.ItemTemplate>
+        <DataTemplate>
+          <StackPanel Orientation="Horizontal">
+            <TextBlock Text="{w:T 'copies'}"/>
+            <TextBlock Text="{Binding}" Margin="8,0,0,0"/>
+          </StackPanel>
+        </DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
+    <TextBlock x:Name="H" Text="holiday.txt"/>
+    <Button x:Name="I" Content="menu">
+      <Button.ContextMenu>
+        <ContextMenu>
+          <MenuItem x:Name="I2" Header="show in folder"/>
+        </ContextMenu>
+      </Button.ContextMenu>
+    </Button>
+    <ListView x:Name="J" Height="50">
+      <ListView.View>
+        <GridView>
+          <GridViewColumn Header="name"/>
+          <GridViewColumn Header="size"/>
+        </GridView>
+      </ListView.View>
+    </ListView>
+    <TextBlock x:Name="K" Text="{w:T 'move'}"/>
+    <TextBlock x:Name="L" Text="x">
+      <TextBlock.ToolTip>
+        <ToolTip><TextBlock x:Name="L2" Text="copy"/></ToolTip>
+      </TextBlock.ToolTip>
+    </TextBlock>
+    <GroupBox x:Name="M" Header="options"><TextBlock x:Name="M2" Text="results go:"/></GroupBox>
+    <TextBox x:Name="N" Text="copy"/>
+  </StackPanel>
+</Window>
