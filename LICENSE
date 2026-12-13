@@ -24,3 +24,10 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 This notice covers Underscore's own code only. The setup file also contains
 two programs by other people, which keep their own licences: see
 THIRD-PARTY.md.
+
+The two programs by other people inside the setup file (ffmpeg and 7-Zip's
+7zr) are excepted from the "may not redistribute" rule above: they may be
+passed on under their own licences.
+
+To ask for permission, open an issue on the repository:
+https://github.com/CatWave-dev/underscore/issues

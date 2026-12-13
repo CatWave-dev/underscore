@@ -14,6 +14,8 @@ licences. Neither is stored in this repository.
   `ffmpeg.exe` (`%LOCALAPPDATA%\Underscore\engines\ffmpeg-9.1\ffmpeg-LICENSE.txt`).
 - **Its source code:** <https://github.com/FFmpeg/FFmpeg/commit/74e4393595> (the commit this build was made from),
   and the build itself with its configuration: <https://github.com/GyanD/codexffmpeg/releases/tag/9.1>.
+  The exact build options of this ffmpeg build are listed in the `README.txt` inside the gyan.dev package and on
+  its release page (linked above).
 - FFmpeg is a trademark of Fabrice Bellard. More: <https://ffmpeg.org>.
 
 ## 7-Zip (7zr)
