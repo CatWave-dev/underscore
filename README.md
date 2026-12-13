@@ -3,6 +3,10 @@
 **Small tools, one place.** Eight little Windows programs with a terminal look, in one setup file.
 No account, no internet, no ads, no telemetry.
 
+[![latest version](https://img.shields.io/github/v/release/CatWave-dev/underscore?label=latest&color=5EEAD4)](https://github.com/CatWave-dev/underscore/releases/latest)
+[![downloads](https://img.shields.io/github/downloads/CatWave-dev/underscore/total?color=B48CFF)](https://github.com/CatWave-dev/underscore/releases)
+![Windows 10 and 11](https://img.shields.io/badge/Windows-10%20%7C%2011-6BA8FF)
+
 [![the app](docs/shot-tools.png)](https://github.com/CatWave-dev/underscore/releases/latest)
 
 ## Download
